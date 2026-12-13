@@ -9,7 +9,11 @@ frontend/src/screens/
 ├── HistoryScreen.tsx
 ├── ReportsScreen.tsx
 ├── VolunteerDashboardScreen.tsx
-└── VolunteerChatScreen.tsx
+├── VolunteerChatScreen.tsx
+├── FertilizerCalculatorScreen.tsx
+├── FertilizerShopsScreen.tsx
+├── OrderRequestScreen.tsx
+└── WeatherScreen.tsx
 
 frontend/src/components/
 ├── PrimaryButton.tsx
@@ -22,8 +26,20 @@ frontend/src/constants/
 
 frontend/src/services/
 ├── authService.ts
-└── volunteerService.ts
+├── volunteerService.ts
+├── fertilizerService.ts
+└── weatherService.ts
 
 frontend/src/types/
 ├── user.ts
 └── advisory.ts
+
+backend/app/api/
+├── fertilizer.py
+└── weather.py
+s
+backend/app/services/
+└── fertilizer_service.py
+
+backend/app/schemas/
+└── fertilizer.py
