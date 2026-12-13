@@ -1,0 +1,71 @@
+import type { DiseaseReport } from '@/types';
+
+export const MOCK_REPORTS: readonly DiseaseReport[] = [
+  {
+    id: 'report-001',
+    farmerId: 'farmer-001',
+    createdAt: '2026-12-02T08:21:00.000Z',
+    diseaseName: { en: 'Brown Spot', si: 'දුඹුරු ලප රෝගය', ta: 'பழுப்பு புள்ளி நோய்' },
+    assessment: { en: 'Leaf-level', si: 'පත්‍ර මට්ටම', ta: 'இலை மட்டம்' },
+    severity: 'moderate',
+    confidence: 0.92,
+    farmerName: 'Devindi Nimsara',
+    location: 'Buttala, Monaragala',
+    cultivationArea: '2.5 ac',
+    description: {
+      en: 'A common fungal disease of paddy that appears as brown, oval or circular spots on the leaves. It is more severe in nutrient-poor soils.',
+      si: 'වී පත්‍රවල දුඹුරු, ඕවලාකාර හෝ රවුම් ලප ලෙස දිස්වන පොදු දිලීර රෝගයකි. පෝෂක ඌනතා ඇති පසෙහි වඩාත් දරුණු වේ.',
+      ta: 'நெல் இலைகளில் பழுப்பு, முட்டை வடிவ அல்லது வட்டப் புள்ளிகளாகத் தோன்றும் பொதுவான பூஞ்சை நோய். போஷாக்குக் குறைந்த மண்ணில் தீவிரமாகும்.',
+    },
+    guidance: [
+      { en: 'Use clean and healthy seed paddy.', si: 'පිරිසිදු, නිරෝගී බීජ වී භාවිත කරන්න.', ta: 'சுத்தமான, ஆரோக்கியமான விதை நெல்லைப் பயன்படுத்துங்கள்.' },
+      { en: 'Apply a recommended fungicide if the disease spreads.', si: 'රෝගය පැතිරේ නම් නිර්දේශිත දිලීර නාශකයක් යොදන්න.', ta: 'நோய் பரவினால் பரிந்துரைக்கப்பட்ட பூஞ்சைக்கொல்லியைப் பயன்படுத்துங்கள்.' },
+      { en: 'Maintain proper field drainage.', si: 'කෙතේ නිසි ජලාපවහනය පවත්වා ගන්න.', ta: 'வயலில் சரியான வடிகால் வசதியைப் பேணுங்கள்.' },
+      { en: 'Apply balanced fertilizer, especially potassium.', si: 'සමබර පොහොර, විශේෂයෙන් පොටෑසියම් යොදන්න.', ta: 'சமச்சீரான உரம், குறிப்பாக பொட்டாசியம் இடுங்கள்.' },
+    ],
+  },
+  {
+    id: 'report-002',
+    farmerId: 'farmer-001',
+    createdAt: '2026-11-18T10:05:00.000Z',
+    diseaseName: { en: 'Bacterial Leaf Blight', si: 'බැක්ටීරියා කොළ අංගමාරය', ta: 'பாக்டீரியா இலைக்கருகல் நோய்' },
+    assessment: { en: 'Leaf-level', si: 'පත්‍ර මට්ටම', ta: 'இலை மட்டம்' },
+    severity: 'high',
+    confidence: 0.87,
+    farmerName: 'Devindi Nimsara',
+    location: 'Buttala, Monaragala',
+    cultivationArea: '2.5 ac',
+    description: {
+      en: 'A bacterial disease that causes yellow to straw-coloured stripes starting from the leaf tips and edges. It spreads quickly in flooded, windy conditions.',
+      si: 'පත්‍ර අග සහ දාරවලින් ඇරඹෙන කහ සිට පිදුරු පැහැ ඉරි ඇති කරන බැක්ටීරියා රෝගයකි. ජලයෙන් යට වූ, සුළං සහිත තත්ත්වයන්හි ඉක්මනින් පැතිරේ.',
+      ta: 'இலை நுனி மற்றும் ஓரங்களில் தொடங்கி மஞ்சள் முதல் வைக்கோல் நிறக் கோடுகளை ஏற்படுத்தும் பாக்டீரியா நோய். வெள்ளம் மற்றும் காற்றுள்ள சூழலில் விரைவாகப் பரவும்.',
+    },
+    guidance: [
+      { en: 'Drain the field and avoid excess nitrogen.', si: 'කෙතෙන් ජලය ඉවත් කර අධික නයිට්‍රජන් යෙදීමෙන් වළකින්න.', ta: 'வயலில் நீரை வடித்து, அதிக நைட்ரஜனைத் தவிர்க்கவும்.' },
+      { en: 'Remove infected stubble and weeds after harvest.', si: 'අස්වැන්නෙන් පසු ආසාදිත ඉපනැලි සහ වල් පැළ ඉවත් කරන්න.', ta: 'அறுவடைக்குப் பின் பாதிக்கப்பட்ட அடிக்கட்டைகளையும் களைகளையும் அகற்றவும்.' },
+      { en: 'Use resistant varieties in the next season.', si: 'ඊළඟ කන්නයේදී ප්‍රතිරෝධී ප්‍රභේද භාවිත කරන්න.', ta: 'அடுத்த பருவத்தில் எதிர்ப்புத்திறன் கொண்ட இனங்களைப் பயன்படுத்தவும்.' },
+    ],
+  },
+  {
+    id: 'report-003',
+    farmerId: 'farmer-001',
+    createdAt: '2026-11-05T07:40:00.000Z',
+    diseaseName: { en: 'Leaf Blast', si: 'කොළ පාලුව', ta: 'இலை குலை நோய்' },
+    assessment: { en: 'Leaf-level', si: 'පත්‍ර මට්ටම', ta: 'இலை மட்டம்' },
+    severity: 'low',
+    confidence: 0.81,
+    farmerName: 'Devindi Nimsara',
+    location: 'Buttala, Monaragala',
+    cultivationArea: '2.5 ac',
+    description: {
+      en: 'A fungal disease that forms diamond-shaped spots with grey centres on leaves. Cool nights, high humidity and excess nitrogen favour it.',
+      si: 'පත්‍රවල අළු පැහැ මැද සහිත දියමන්ති හැඩැති ලප ඇති කරන දිලීර රෝගයකි. සිසිල් රාත්‍රී, අධික ආර්ද්‍රතාවය සහ අධික නයිට්‍රජන් මෙයට හිතකරයි.',
+      ta: 'இலைகளில் சாம்பல் நிற மையத்துடன் வைர வடிவப் புள்ளிகளை உருவாக்கும் பூஞ்சை நோய். குளிர்ந்த இரவுகள், அதிக ஈரப்பதம், அதிக நைட்ரஜன் இதற்குச் சாதகமானவை.',
+    },
+    guidance: [
+      { en: 'Avoid excess nitrogen fertilizer.', si: 'අධික නයිට්‍රජන් පොහොර යෙදීමෙන් වළකින්න.', ta: 'அதிக நைட்ரஜன் உரத்தைத் தவிர்க்கவும்.' },
+      { en: 'Apply a recommended fungicide on advice of an instructor.', si: 'උපදේශකවරයාගේ උපදෙස් මත නිර්දේශිත දිලීර නාශකයක් යොදන්න.', ta: 'போதனாசிரியரின் ஆலோசனைப்படி பரிந்துரைக்கப்பட்ட பூஞ்சைக்கொல்லியைப் பயன்படுத்தவும்.' },
+      { en: 'Keep a steady water level in the field.', si: 'කෙතේ ස්ථාවර ජල මට්ටමක් පවත්වා ගන්න.', ta: 'வயலில் நிலையான நீர்மட்டத்தைப் பேணவும்.' },
+    ],
+  },
+];
