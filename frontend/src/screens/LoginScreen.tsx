@@ -1,16 +1,18 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { AppCard } from '@/components/common/AppCard';
 import { AppInput } from '@/components/common/AppInput';
 import { AppScreen } from '@/components/common/AppScreen';
 import { AppText } from '@/components/common/AppText';
+import { HeroSheet } from '@/components/common/HeroSheet';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { StatusMessage } from '@/components/common/StatusMessage';
 import { BrandHeader } from '@/components/farmer/BrandHeader';
 import { appConfig } from '@/constants/config';
+import { images } from '@/constants/images';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession } from '@/context/SessionContext';
 import { DEMO_CREDENTIALS } from '@/mocks/farmers';
@@ -32,6 +34,7 @@ export default function LoginScreen() {
   const [values, setValues] = useState<LoginRequest>({ contact: '', password: '' });
   const [errors, setErrors] = useState<FieldErrors<LoginRequest>>({});
   const [submitError, setSubmitError] = useState<SubmitError>();
+  const [remember, setRemember] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const update = (field: keyof LoginRequest) => (text: string) => {
@@ -48,7 +51,7 @@ export default function LoginScreen() {
     setSubmitting(true);
     setSubmitError(undefined);
     try {
-      await login(values);
+      await login(values, remember);
     } catch (error) {
       setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
       setSubmitting(false);
@@ -65,16 +68,15 @@ export default function LoginScreen() {
 
   return (
     <AppScreen keyboard edges={['top', 'bottom']} contentStyle={styles.content}>
-      <View style={styles.languageRow}>
-        <LanguageSelector />
-      </View>
-
-      <BrandHeader />
-
-      <AppCard elevated style={styles.form}>
-        <AppText variant="heading" align="center">
-          {t('auth.loginTitle')}
-        </AppText>
+      <HeroSheet image={images.loginHero} aspectRatio={633 / 366} overlay={<BrandHeader />}>
+        <View style={styles.intro}>
+          <AppText variant="title" align="center" accessibilityRole="header">
+            {t('auth.welcomeBack')}
+          </AppText>
+          <AppText color={colors.textSecondary} align="center">
+            {t('auth.loginSubtitle')}
+          </AppText>
+        </View>
 
         {submitError ? (
           <StatusMessage
@@ -86,10 +88,9 @@ export default function LoginScreen() {
         ) : null}
 
         <AppInput
-          icon="mail-outline"
-          label={t('auth.contactLabel')}
-          required
-          placeholder={t('auth.contactPlaceholder')}
+          icon="mail"
+          accessibilityLabel={t('auth.contactLabel')}
+          placeholder={t('auth.contactLabel')}
           value={values.contact}
           onChangeText={update('contact')}
           error={tError(errors.contact)}
@@ -102,10 +103,9 @@ export default function LoginScreen() {
         />
         <AppInput
           ref={passwordRef}
-          icon="lock-closed-outline"
-          label={t('auth.passwordLabel')}
-          required
-          placeholder={t('auth.passwordPlaceholder')}
+          icon="lock-closed"
+          accessibilityLabel={t('auth.passwordLabel')}
+          placeholder={t('auth.passwordLabel')}
           value={values.password}
           onChangeText={update('password')}
           error={tError(errors.password)}
@@ -116,51 +116,72 @@ export default function LoginScreen() {
           testID="login-password"
         />
 
-        <Pressable onPress={showForgotPassword} accessibilityRole="button" style={styles.forgot}>
-          <AppText variant="small" color={colors.primary}>
-            {t('auth.forgotPassword')}
-          </AppText>
-        </Pressable>
+        <View style={styles.optionsRow}>
+          <Pressable
+            onPress={() => setRemember((value) => !value)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: remember }}
+            style={styles.option}
+            testID="login-remember">
+            <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+            <AppText variant="small" style={styles.shrink}>
+              {t('auth.rememberMe')}
+            </AppText>
+          </Pressable>
+          <Pressable onPress={showForgotPassword} accessibilityRole="button" style={styles.option}>
+            <AppText variant="small" color={colors.primary} align="right" style={[styles.shrink, styles.strong]}>
+              {t('auth.forgotPassword')}
+            </AppText>
+          </Pressable>
+        </View>
 
-        <AppButton title={t('auth.login')} onPress={handleLogin} loading={submitting} testID="login-submit" />
+        <AppButton
+          title={t('auth.login')}
+          icon="log-in-outline"
+          onPress={handleLogin}
+          loading={submitting}
+          testID="login-submit"
+        />
 
         <View style={styles.dividerRow}>
           <View style={styles.divider} />
-          <AppText variant="caption" color={colors.textSecondary}>
-            {t('common.or')}
-          </AppText>
+          <AppText variant="small">{t('common.or')}</AppText>
           <View style={styles.divider} />
         </View>
 
         <AppButton
           title={t('auth.createAccount')}
-          icon="person-add-outline"
-          variant="outline"
+          icon="person-add"
+          variant="secondary"
           onPress={() => router.push('/register')}
           testID="login-register"
         />
-      </AppCard>
 
-      {appConfig.useMockApi ? (
-        <AppText variant="caption" color={colors.textSecondary} align="center">
-          {t('auth.demoHint', { contact: DEMO_CREDENTIALS.contact, password: DEMO_CREDENTIALS.password })}
-        </AppText>
-      ) : null}
+        <LanguageSelector centered />
+
+        {appConfig.useMockApi ? (
+          <AppText variant="caption" color={colors.textSecondary} align="center">
+            {t('auth.demoHint', { contact: DEMO_CREDENTIALS.contact, password: DEMO_CREDENTIALS.password })}
+          </AppText>
+        ) : null}
+      </HeroSheet>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: spacing.lg },
-  languageRow: { alignItems: 'flex-end' },
-  form: { gap: spacing.lg, padding: spacing.xl },
-  forgot: {
-    alignSelf: 'flex-end',
+  content: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0, gap: 0 },
+  intro: { gap: spacing.xs },
+  optionsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, marginVertical: -spacing.sm },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
-    marginTop: -spacing.sm,
-    marginBottom: -spacing.sm,
+    flexShrink: 1,
   },
+  shrink: { flexShrink: 1 },
+  strong: { fontWeight: '700' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   divider: { flex: 1, height: 1, backgroundColor: colors.border },
 });

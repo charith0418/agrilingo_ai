@@ -32,6 +32,6 @@ const styles = StyleSheet.create({
     borderColor: colors.primaryLight,
   },
   elevated: {
-    boxShadow: '0px 2px 8px rgba(28, 48, 38, 0.08)',
+    boxShadow: '0px 2px 8px rgba(60, 45, 10, 0.10)',
   },
 });

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useCallback, useMemo, useRef } from 'react';
 import { Alert, FlatList, Platform, StyleSheet, View } from 'react-native';
 
@@ -8,6 +9,7 @@ import { StatusMessage } from '@/components/common/StatusMessage';
 import { ChatInput } from '@/components/farmer/ChatInput';
 import { ChatMessage } from '@/components/farmer/ChatMessage';
 import { SuggestionChips } from '@/components/farmer/SuggestionChips';
+import { images } from '@/constants/images';
 import { useTranslation } from '@/context/LanguageContext';
 import { useChat } from '@/hooks/useChat';
 import { isOfflineError } from '@/services/apiError';
@@ -64,6 +66,7 @@ export default function ChatScreen() {
   const header = (
     <AppHeader
       title={t('chat.title')}
+      avatar={images.robotAvatar}
       action={{
         icon: 'trash-outline',
         onPress: confirmClear,
@@ -124,9 +127,16 @@ export default function ChatScreen() {
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         onContentSizeChange={scrollToEnd}
         ListHeaderComponent={
-          <AppText variant="caption" color={colors.textSecondary} align="center" style={styles.disclaimer}>
-            {t('chat.disclaimer')}
-          </AppText>
+          <View style={styles.intro}>
+            <Image source={images.robotAvatar} style={styles.robot} contentFit="cover" accessible={false} />
+            <View style={styles.introText}>
+              <AppText variant="heading">{t('chat.assistantName')}</AppText>
+              <AppText variant="small">{t('chat.helper')}</AppText>
+              <AppText variant="caption" color={colors.textSecondary}>
+                {t('chat.disclaimer')}
+              </AppText>
+            </View>
+          </View>
         }
         ListFooterComponent={
           chat.isSending ? (
@@ -142,7 +152,9 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.md },
-  disclaimer: { marginBottom: spacing.sm },
+  intro: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  introText: { flex: 1 },
+  robot: { width: 72, height: 72, borderRadius: 36 },
   typing: { paddingLeft: spacing.xxl + spacing.sm, paddingVertical: spacing.sm },
   statusWrap: { paddingHorizontal: layout.screenPadding, paddingTop: spacing.sm },
 });

@@ -8,11 +8,13 @@ import { AppButton } from '@/components/common/AppButton';
 import { AppText } from '@/components/common/AppText';
 import { StatusMessage } from '@/components/common/StatusMessage';
 import { AppCard } from '@/components/common/AppCard';
+import { HeroSheet } from '@/components/common/HeroSheet';
 import { InfoRow } from '@/components/common/InfoRow';
 import { AppScreen } from '@/components/common/AppScreen';
 import { AppHeader } from '@/components/common/AppHeader';
 import { Stepper } from '@/components/common/Stepper';
 import { getDistrictName } from '@/constants/districts';
+import { images } from '@/constants/images';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession } from '@/context/SessionContext';
 import { EMPTY_FARMER_FORM, useRegistrationDraft, type RegistrationDraft } from '@/hooks/useRegistrationDraft';
@@ -135,17 +137,23 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
     <AppScreen
       keyboard
       edges={['top', 'bottom']}
+      contentStyle={step === 0 ? styles.heroContent : undefined}
       header={<AppHeader title={t('register.title')} showBack onBack={goBack} />}>
-      <Stepper steps={steps} current={step} />
-
       {step === 0 ? (
-        <View style={styles.section}>
-          <AppText variant="heading">{t('register.createAccount')}</AppText>
+        <HeroSheet image={images.registerHero} aspectRatio={636 / 258}>
+          <View style={styles.intro}>
+            <AppText variant="title" align="center">
+              {t('register.createAccount')}
+            </AppText>
+            <AppText color={colors.textSecondary} align="center">
+              {t('register.subtitle')}
+            </AppText>
+          </View>
+          <Stepper steps={steps} current={step} />
           <AppInput
-            icon="person-outline"
-            label={t('register.fullName')}
-            required
-            placeholder={t('register.fullNamePlaceholder')}
+            icon="person"
+            accessibilityLabel={t('register.fullName')}
+            placeholder={t('register.fullName')}
             value={account.fullName}
             onChangeText={updateAccount('fullName')}
             error={tError(accountErrors.fullName)}
@@ -157,10 +165,9 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
           />
           <AppInput
             ref={contactRef}
-            icon="mail-outline"
-            label={t('auth.contactLabel')}
-            required
-            placeholder={t('auth.contactPlaceholder')}
+            icon="mail"
+            accessibilityLabel={t('auth.contactLabel')}
+            placeholder={t('auth.contactLabel')}
             value={account.contact}
             onChangeText={updateAccount('contact')}
             error={tError(accountErrors.contact)}
@@ -172,10 +179,9 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
           />
           <AppInput
             ref={passwordRef}
-            icon="lock-closed-outline"
-            label={t('auth.passwordLabel')}
-            required
-            placeholder={t('auth.passwordPlaceholder')}
+            icon="lock-closed"
+            accessibilityLabel={t('auth.passwordLabel')}
+            placeholder={t('auth.passwordLabel')}
             value={account.password}
             onChangeText={updateAccount('password')}
             error={tError(accountErrors.password)}
@@ -188,10 +194,9 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
           />
           <AppInput
             ref={confirmRef}
-            icon="lock-closed-outline"
-            label={t('register.confirmPassword')}
-            required
-            placeholder={t('register.confirmPasswordPlaceholder')}
+            icon="lock-closed"
+            accessibilityLabel={t('register.confirmPassword')}
+            placeholder={t('register.confirmPassword')}
             value={account.confirmPassword}
             onChangeText={updateAccount('confirmPassword')}
             error={tError(accountErrors.confirmPassword)}
@@ -201,14 +206,16 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
             onSubmitEditing={nextFromAccount}
             testID="register-confirm"
           />
-          <AppButton title={t('common.next')} onPress={nextFromAccount} testID="register-next-1" />
+          <AppButton title={t('common.next')} icon="person-add" onPress={nextFromAccount} testID="register-next-1" />
           <Pressable onPress={() => router.back()} accessibilityRole="link" style={styles.link}>
-            <AppText variant="small" color={colors.primary} align="center">
+            <AppText variant="small" color={colors.primary} align="center" style={styles.strong}>
               {t('register.haveAccount')}
             </AppText>
           </Pressable>
-        </View>
-      ) : null}
+        </HeroSheet>
+      ) : (
+        <Stepper steps={steps} current={step} />
+      )}
 
       {step === 1 ? (
         <View style={styles.section}>
@@ -230,22 +237,23 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
               onDismiss={() => setSubmitError(undefined)}
             />
           ) : null}
-          <AppCard>
-            <InfoRow icon="person-outline" label={t('register.fullName')} value={account.fullName.trim()} />
-            <InfoRow icon="mail-outline" label={t('auth.contactLabel')} value={account.contact.trim()} />
+          <AppCard style={styles.summary}>
+            <InfoRow icon="person" label={t('register.fullName')} value={account.fullName.trim()} />
+            <InfoRow icon="mail" label={t('auth.contactLabel')} value={account.contact.trim()} />
             <InfoRow
-              icon="location-outline"
+              icon="location"
               label={t('profile.location')}
               value={`${parsedFarmer.location}, ${getDistrictName(parsedFarmer.district, language)}`}
             />
             <InfoRow
-              icon="resize-outline"
+              icon="grid"
               label={t('register.cultivationArea')}
               value={`${formatNumber(parsedFarmer.cultivationArea)} ${t(`units.${parsedFarmer.areaUnit}`)}`}
             />
-            <InfoRow icon="leaf-outline" label={t('register.paddyVariety')} value={parsedFarmer.paddyVariety} />
+            <InfoRow icon="leaf" label={t('register.paddyVariety')} value={parsedFarmer.paddyVariety} />
             <InfoRow
-              icon="partly-sunny-outline"
+              icon="partly-sunny"
+              last
               label={t('register.season')}
               value={`${t(`seasons.${parsedFarmer.season}`)} · ${t(`irrigation.${parsedFarmer.irrigation}`)}`}
             />
@@ -265,6 +273,10 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
 }
 
 const styles = StyleSheet.create({
+  heroContent: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
+  intro: { gap: spacing.xs },
+  strong: { fontWeight: '700' },
   section: { gap: spacing.lg },
+  summary: { gap: 0, paddingVertical: spacing.xs },
   link: { minHeight: layout.minTouchTarget, justifyContent: 'center' },
 });

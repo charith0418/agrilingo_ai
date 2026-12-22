@@ -34,7 +34,7 @@ const VARIANTS: Record<AppButtonVariant, VariantStyle> = {
   primary: {
     background: colors.primary,
     pressedBackground: colors.secondary,
-    foreground: colors.surface,
+    foreground: colors.onHeader,
     border: colors.primary,
   },
   secondary: {
@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
     minHeight: layout.controlHeight,
     borderRadius: radius.md,
     borderWidth: 1,
+    boxShadow: '0px 2px 5px rgba(1, 58, 28, 0.14)',
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     alignItems: 'center',

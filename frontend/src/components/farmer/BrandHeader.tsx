@@ -4,36 +4,49 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { useTranslation } from '@/context/LanguageContext';
-import { colors, spacing } from '@/theme';
-
-const LOGO_SIZE = 64;
+import { colors, radius, spacing } from '@/theme';
 
 export const BrandHeader = memo(function BrandHeader() {
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <View style={styles.logo}>
-        <Ionicons name="leaf" size={34} color={colors.primary} />
-      </View>
-      <AppText variant="title" align="center" color={colors.primary} accessibilityRole="header">
+      <Ionicons name="leaf" size={40} color={colors.gold} />
+      <AppText
+        variant="title"
+        color={colors.onHeader}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1}
+        accessibilityRole="header">
         {t('common.appName')}
       </AppText>
-      <AppText variant="small" align="center" color={colors.textSecondary}>
+      <AppText variant="caption" align="center" color={colors.onHeader} numberOfLines={2} maxFontSizeMultiplier={1.1}>
         {t('common.tagline')}
       </AppText>
+      <View style={styles.pill}>
+        <AppText variant="caption" color={colors.onHeader} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          {t('common.farmerServices')}
+        </AppText>
+      </View>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', gap: spacing.xs },
-  logo: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
-    borderRadius: LOGO_SIZE / 2,
-    backgroundColor: colors.primaryLight,
+  container: {
+    position: 'absolute',
+    left: spacing.md,
+    top: 0,
+    bottom: radius.xl,
+    width: '54%',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
+    gap: spacing.xs,
+  },
+  pill: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary,
   },
 });

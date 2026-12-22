@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppCard } from '@/components/common/AppCard';
 import { AppText } from '@/components/common/AppText';
+import { SAMPLE_REPORT_IMAGES } from '@/constants/images';
 import { useTranslation } from '@/context/LanguageContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 import type { DiseaseReport } from '@/types';
 import { formatDateTime } from '@/utils/format';
 
@@ -13,132 +14,131 @@ import { SEVERITY_STYLES } from './severity';
 
 interface ReportPreviewProps {
   report: DiseaseReport;
+  compact?: boolean;
 }
-
-const ILLUSTRATION_SIZE = 88;
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.field}>
-      <AppText variant="small" color={colors.textSecondary} style={styles.fieldLabel}>
+      <AppText variant="caption" style={styles.fieldLabel}>
         {label}
       </AppText>
-      <AppText variant="small" style={styles.fieldValue}>
+      <AppText variant="caption" style={styles.fieldValue}>
         {value}
       </AppText>
     </View>
   );
 }
 
-function SectionHeading({ title }: { title: string }) {
-  return (
-    <View style={styles.sectionHeading}>
-      <AppText variant="heading" color={colors.primary} accessibilityRole="header">
-        {title}
-      </AppText>
-    </View>
-  );
-}
-
-export const ReportPreview = memo(function ReportPreview({ report }: ReportPreviewProps) {
+export const ReportPreview = memo(function ReportPreview({ report, compact = false }: ReportPreviewProps) {
   const { t, language } = useTranslation();
   const severity = SEVERITY_STYLES[report.severity];
+  const photo = SAMPLE_REPORT_IMAGES[report.id];
 
   return (
-    <AppCard elevated>
+    <View style={styles.paper}>
       <View style={styles.brandRow}>
-        <View style={styles.logo}>
-          <Ionicons name="leaf" size={20} color={colors.primary} />
-        </View>
-        <View style={styles.flex}>
-          <AppText variant="bodyStrong" color={colors.primary}>
-            {t('common.appName')}
-          </AppText>
-          <AppText variant="caption" color={colors.textSecondary}>
-            {t('reports.reportHeading')}
-          </AppText>
-        </View>
+        <Ionicons name="leaf" size={24} color={colors.primary} />
+        <AppText variant="bodyStrong" color={colors.primary}>
+          {t('common.appName')}
+        </AppText>
+        <AppText variant="caption" color={colors.primary} align="right" style={styles.heading}>
+          {t('reports.reportHeading')}
+        </AppText>
       </View>
 
       <View style={styles.summary}>
-        <View style={styles.illustration}>
-          <Ionicons name="leaf" size={48} color={colors.secondary} />
-          <View style={[styles.severityBadge, { borderColor: severity.color }]}>
+        <View style={styles.photoColumn}>
+          {photo ? (
+            <Image source={photo} style={styles.photo} contentFit="cover" accessible={false} />
+          ) : (
+            <View style={[styles.photo, styles.photoFallback]}>
+              <Ionicons name="leaf" size={44} color={colors.secondary} />
+            </View>
+          )}
+          <View style={[styles.severity, { borderColor: severity.color }]}>
             <Ionicons name={severity.icon} size={14} color={severity.color} />
-            <AppText variant="caption" color={colors.text}>
+            <AppText variant="caption" style={styles.shrink}>
               {t(`reports.severityLevels.${report.severity}`)}
             </AppText>
           </View>
         </View>
         <View style={styles.fields}>
+          <Field label={t('common.crop')} value={t('common.paddy')} />
           <Field label={t('reports.disease')} value={report.diseaseName[language]} />
-          <Field label={t('reports.assessment')} value={report.assessment[language]} />
-          <Field label={t('reports.severity')} value={t(`reports.severityLevels.${report.severity}`)} />
           <Field label={t('reports.confidence')} value={`${Math.round(report.confidence * 100)}%`} />
           <Field label={t('reports.dateTime')} value={formatDateTime(report.createdAt, language)} />
-          <Field label={t('reports.farmer')} value={report.farmerName} />
-          <Field label={t('reports.location')} value={report.location} />
-          <Field label={t('reports.cultivationArea')} value={report.cultivationArea} />
+          {compact ? null : (
+            <>
+              <Field label={t('reports.assessment')} value={report.assessment[language]} />
+              <Field label={t('reports.farmer')} value={report.farmerName} />
+              <Field label={t('reports.location')} value={report.location} />
+              <Field label={t('reports.cultivationArea')} value={report.cultivationArea} />
+            </>
+          )}
         </View>
       </View>
 
-      <SectionHeading title={t('reports.diseaseInfo')} />
-      <AppText>{report.description[language]}</AppText>
+      {compact ? null : (
+        <View style={styles.section}>
+          <AppText variant="bodyStrong" accessibilityRole="header">
+            {t('reports.diseaseInfo')}
+          </AppText>
+          <AppText variant="small">{report.description[language]}</AppText>
+        </View>
+      )}
 
-      <SectionHeading title={t('reports.management')} />
-      <View style={styles.list}>
+      <View style={styles.section}>
+        <AppText variant="bodyStrong" accessibilityRole="header">
+          {t('reports.recommendation')}
+        </AppText>
         {report.guidance.map((item) => (
           <View key={item.en} style={styles.listItem}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-            <AppText style={styles.flex}>{item[language]}</AppText>
+            <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+            <AppText variant="small" style={styles.flex}>
+              {item[language]}
+            </AppText>
           </View>
         ))}
       </View>
-    </AppCard>
+    </View>
   );
 });
 
 const styles = StyleSheet.create({
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  logo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+  paper: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.sm,
+    padding: layout.cardPadding,
+    gap: spacing.md,
   },
-  flex: { flex: 1 },
-  summary: { flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' },
-  illustration: {
-    width: ILLUSTRATION_SIZE + spacing.xl,
-    minHeight: ILLUSTRATION_SIZE,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    padding: spacing.sm,
-  },
-  severityBadge: {
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  heading: { flex: 1, fontWeight: '700' },
+  summary: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  photoColumn: { width: '36%', maxWidth: 160, gap: spacing.sm },
+  photo: { width: '100%', aspectRatio: 0.9, borderRadius: radius.sm },
+  photoFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryLight },
+  severity: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    padding: spacing.xs,
     borderRadius: radius.sm,
     borderWidth: 1,
-    backgroundColor: colors.surface,
   },
-  fields: { flex: 1, minWidth: 200, gap: spacing.xs },
-  field: { flexDirection: 'row', gap: spacing.sm },
-  fieldLabel: { flexBasis: '42%', flexShrink: 0 },
-  fieldValue: { flex: 1 },
-  sectionHeading: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.md,
+  shrink: { flexShrink: 1 },
+  fields: { flex: 1, borderTopWidth: 1, borderTopColor: colors.border },
+  field: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  list: { gap: spacing.sm },
+  fieldLabel: { flex: 5, fontWeight: '700' },
+  fieldValue: { flex: 6 },
+  section: { gap: spacing.sm },
   listItem: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  flex: { flex: 1 },
 });
