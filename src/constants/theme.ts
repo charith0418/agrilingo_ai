@@ -4,7 +4,7 @@
  */
 
 
-import '@/global.css';
+//import '@/global.css';
 import { Platform } from 'react-native';
 
 // Main application colors
