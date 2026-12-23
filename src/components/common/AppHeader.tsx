@@ -16,7 +16,7 @@ export function AppHeader({ title, onBack }: { title: string; onBack?: () => voi
         onPress={onBack || (() => router.back())}
         style={styles.back}
       >
-        <Ionicons name="arrow-back" size={24} color={colors.text} />
+        <Ionicons name="arrow-back" size={24} color={colors.surface} />
       </Pressable>
       <AppText variant="heading" style={styles.title}>{title}</AppText>
       <View style={styles.placeholder} />
@@ -31,11 +31,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   back: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center' },
-  title: { flex: 1, textAlign: 'center', color: colors.primary },
+  title: { flex: 1, textAlign: 'center', color: colors.surface },
   placeholder: { width: 44 },
 });

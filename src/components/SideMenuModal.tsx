@@ -1,25 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { AppText } from './common/AppText';
-import { colors, radius, spacing } from '../theme';
+import { colors, spacing } from '../theme';
 
 interface SideMenuModalProps {
   visible: boolean;
   onClose: () => void;
-  language: 'English' | 'Sinhala' | 'Tamil';
-  onLanguageChange: (language: 'English' | 'Sinhala' | 'Tamil') => void;
 }
 
 export const SideMenuModal: React.FC<SideMenuModalProps> = ({
   visible,
   onClose,
-  language,
-  onLanguageChange,
 }) => {
   const router = useRouter();
-  const [langOpen, setLangOpen] = useState(true);
 
   const navigateTo = (path?: string) => {
     onClose();
@@ -41,32 +36,6 @@ export const SideMenuModal: React.FC<SideMenuModalProps> = ({
           </View>
 
           <ScrollView>
-            <AppText variant="caption" style={styles.sectionLabel}>Language</AppText>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setLangOpen((open) => !open)}
-              style={styles.menuItem}
-            >
-              <Ionicons name="language-outline" size={20} color={colors.primary} />
-              <AppText variant="body" style={{ flex: 1 }}>{language}</AppText>
-              <Ionicons name={langOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSecondary} />
-            </Pressable>
-
-            {langOpen && (
-              <View style={styles.langBox}>
-                {(['English', 'Sinhala', 'Tamil'] as const).map((item) => (
-                  <Pressable
-                    key={item}
-                    accessibilityRole="button"
-                    onPress={() => onLanguageChange(item)}
-                    style={[styles.langItem, language === item && styles.langItemActive]}
-                  >
-                    <AppText variant="small" style={language === item ? styles.langTextActive : undefined}>{item}</AppText>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-
             <AppText variant="caption" style={styles.sectionLabel}>Services</AppText>
             {[
               { label: 'Detect Disease', icon: 'camera-outline' as const, path: '/paddy-check' },
@@ -120,8 +89,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  langBox: { backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.xs },
-  langItem: { minHeight: 44, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: spacing.sm },
-  langItemActive: { backgroundColor: colors.primaryLight },
-  langTextActive: { color: colors.primary, fontWeight: '600' },
 });

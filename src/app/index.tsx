@@ -20,16 +20,12 @@ const FEATURES = [
 export default function HomeDashboardScreen() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const [language, setLanguage] = useState<'English' | 'Sinhala' | 'Tamil'>('English');
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <SideMenuModal
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
-        language={language}
-        onLanguageChange={setLanguage}
       />
 
       <View style={styles.topBar}>
@@ -50,33 +46,8 @@ export default function HomeDashboardScreen() {
           </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Change language"
-          onPress={() => setLanguageOpen((open) => !open)}
-          style={styles.iconButton}
-        >
-          <Ionicons name="language" size={22} color={colors.primary} />
-        </Pressable>
+        <View style={styles.headerSpacer} />
       </View>
-
-      {languageOpen && (
-        <View style={styles.languageMenu}>
-          {(['English', 'Sinhala', 'Tamil'] as const).map((item) => (
-            <Pressable
-              key={item}
-              accessibilityRole="button"
-              onPress={() => {
-                setLanguage(item);
-                setLanguageOpen(false);
-              }}
-              style={[styles.languageOption, language === item && styles.languageOptionActive]}
-            >
-              <AppText variant="small" style={language === item ? styles.languageTextActive : undefined}>{item}</AppText>
-            </Pressable>
-          ))}
-        </View>
-      )}
 
       <View style={styles.content}>
         <ImageBackground
@@ -164,24 +135,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  headerSpacer: { width: 44, height: 44 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   brandTitle: { color: colors.primary },
   brandSub: { color: colors.textSecondary },
-  languageMenu: {
-    position: 'absolute',
-    right: spacing.lg,
-    top: 62,
-    width: 150,
-    zIndex: 20,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xs,
-  },
-  languageOption: { minHeight: 44, borderRadius: radius.sm, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  languageOptionActive: { backgroundColor: colors.primaryLight },
-  languageTextActive: { color: colors.primary, fontWeight: '600' },
   content: { flex: 1, padding: spacing.lg },
   heroCard: { minHeight: 190, borderRadius: radius.lg, overflow: 'hidden' },
   heroImage: { opacity: 0.72 },
