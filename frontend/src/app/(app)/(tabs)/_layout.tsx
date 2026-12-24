@@ -27,7 +27,7 @@ export default function TabsLayout() {
         tabBarHideOnKeyboard: true,
         sceneStyle: { backgroundColor: colors.background },
       }}>
-      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: tabIcon('home-outline', 'home') }} />
+      <Tabs.Screen name="dashboard" options={{ title: t('tabs.home'), tabBarIcon: tabIcon('home-outline', 'home') }} />
       <Tabs.Screen
         name="chat"
         options={{ title: t('tabs.assistant'), tabBarIcon: tabIcon('chatbubbles-outline', 'chatbubbles') }}

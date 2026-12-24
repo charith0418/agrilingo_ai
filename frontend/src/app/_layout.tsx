@@ -1,3 +1,4 @@
+
 import { DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -40,10 +41,25 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
+      {/* Public Disease Detection routes */}
+      <Stack.Screen name="index" />
+      <Stack.Screen name="paddy-check" />
+      <Stack.Screen name="disease-result" />
+
+      {/* Protected farmer services */}
       <Stack.Protected guard={status === 'signedIn'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
+
+      {/* Login and registration */}
       <Stack.Protected guard={status !== 'signedIn'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
