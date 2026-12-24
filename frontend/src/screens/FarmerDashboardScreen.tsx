@@ -1,15 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppCard } from '@/components/common/AppCard';
+import { AppHeader } from '@/components/common/AppHeader';
 import { AppScreen } from '@/components/common/AppScreen';
 import { AppText } from '@/components/common/AppText';
 import type { IconName } from '@/components/common/icons';
-import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { SectionTitle } from '@/components/common/SectionTitle';
 import { StatusMessage } from '@/components/common/StatusMessage';
 import { HistoryCard } from '@/components/farmer/HistoryCard';
+import { images } from '@/constants/images';
 import { getDistrictName } from '@/constants/districts';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession } from '@/context/SessionContext';
@@ -27,10 +28,10 @@ interface QuickAction {
 }
 
 const QUICK_ACTIONS: readonly QuickAction[] = [
-  { icon: 'chatbubbles-outline', title: 'dashboard.assistant', description: 'dashboard.assistantDesc', href: '/chat' },
-  { icon: 'calculator-outline', title: 'dashboard.fertilizer', description: 'dashboard.fertilizerDesc', href: '/fertilizer' },
-  { icon: 'time-outline', title: 'dashboard.history', description: 'dashboard.historyDesc', href: '/history' },
-  { icon: 'document-text-outline', title: 'dashboard.reports', description: 'dashboard.reportsDesc', href: '/reports' },
+  { icon: 'chatbubble-ellipses', title: 'dashboard.assistant', description: 'dashboard.assistantDesc', href: '/chat' },
+  { icon: 'calculator', title: 'dashboard.fertilizer', description: 'dashboard.fertilizerDesc', href: '/fertilizer' },
+  { icon: 'time', title: 'dashboard.history', description: 'dashboard.historyDesc', href: '/history' },
+  { icon: 'document-text', title: 'dashboard.reports', description: 'dashboard.reportsDesc', href: '/reports' },
 ];
 
 const RECENT_COUNT = 3;
@@ -44,22 +45,20 @@ export default function FarmerDashboardScreen() {
   const firstName = profile?.fullName.split(' ')[0] ?? '';
 
   return (
-    <AppScreen refreshing={history.isRefreshing} onRefresh={history.refresh}>
-      <View style={styles.topRow}>
-        <View style={styles.brand}>
-          <Ionicons name="leaf" size={22} color={colors.primary} />
-          <AppText variant="bodyStrong" color={colors.primary}>
-            {t('common.appName')}
-          </AppText>
+    <AppScreen
+      header={<AppHeader title={t('common.appName')} />}
+      refreshing={history.isRefreshing}
+      onRefresh={history.refresh}>
+      <View style={styles.greetingCard}>
+        <View style={styles.greetingRow}>
+          <View style={styles.greetingText}>
+            <AppText variant="title" color={colors.onHeader} accessibilityRole="header">
+              {t('dashboard.greeting', { name: firstName })}
+            </AppText>
+            <AppText color={colors.primaryLight}>{t('dashboard.subtitle')}</AppText>
+          </View>
+          <Image source={images.farmerRobot} style={styles.greetingImage} contentFit="cover" accessible={false} />
         </View>
-        <LanguageSelector />
-      </View>
-
-      <AppCard style={styles.greetingCard}>
-        <AppText variant="title" color={colors.surface} accessibilityRole="header">
-          {t('dashboard.greeting', { name: firstName })}
-        </AppText>
-        <AppText color={colors.primaryLight}>{t('dashboard.subtitle')}</AppText>
         {profile ? (
           <View style={styles.farmChip}>
             <Ionicons name="leaf-outline" size={16} color={colors.primary} />
@@ -73,7 +72,7 @@ export default function FarmerDashboardScreen() {
             </AppText>
           </View>
         ) : null}
-      </AppCard>
+      </View>
 
       <View style={styles.section}>
         <SectionTitle title={t('dashboard.quickActions')} />
@@ -87,7 +86,7 @@ export default function FarmerDashboardScreen() {
               accessibilityHint={t(action.description)}
               style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
               <View style={styles.tileIcon}>
-                <Ionicons name={action.icon} size={24} color={colors.primary} />
+                <Ionicons name={action.icon} size={24} color={colors.secondary} />
               </View>
               <AppText variant="bodyStrong">{t(action.title)}</AppText>
               <AppText variant="small" color={colors.textSecondary}>
@@ -127,25 +126,20 @@ export default function FarmerDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   greetingCard: {
     backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    gap: spacing.xs,
+    borderRadius: radius.lg,
+    padding: layout.cardPadding,
+    gap: spacing.sm,
   },
+  greetingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  greetingText: { flex: 1, gap: spacing.xs },
+  greetingImage: { width: 116, height: 124, borderRadius: radius.md },
   farmChip: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: spacing.xs,
-    marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.sm,

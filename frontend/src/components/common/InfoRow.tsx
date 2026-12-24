@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import type { IconName } from './icons';
@@ -11,33 +11,26 @@ interface InfoRowProps {
   icon: IconName;
   label: string;
   value: string;
+  last?: boolean;
 }
 
-export const InfoRow = memo(function InfoRow({ icon, label, value }: InfoRowProps) {
+export const InfoRow = memo(function InfoRow({ icon, label, value, last = false }: InfoRowProps) {
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <View style={styles.iconBox}>
-        <Ionicons name={icon} size={20} color={colors.secondary} />
-      </View>
-      <View style={styles.text}>
-        <AppText variant="caption" color={colors.textSecondary}>
-          {label}
-        </AppText>
-        <AppText variant="bodyStrong">{value}</AppText>
-      </View>
+    <View style={[styles.row, !last && styles.divider]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Ionicons name={icon} size={22} color={colors.secondary} />
+      <AppText variant="small" style={styles.label}>
+        {label}
+      </AppText>
+      <AppText variant="small" align="right" style={styles.value}>
+        {value}
+      </AppText>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 50, paddingVertical: spacing.sm },
+  divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  label: { flex: 4, fontWeight: '600' },
+  value: { flex: 5 },
 });

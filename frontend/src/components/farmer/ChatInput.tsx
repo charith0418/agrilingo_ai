@@ -37,6 +37,7 @@ export const ChatInput = memo(function ChatInput({ onSend, disabled = false }: C
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.primary}
           multiline
+          numberOfLines={1}
           maxLength={MAX_CHAT_MESSAGE_LENGTH + 50}
           maxFontSizeMultiplier={1.6}
           accessibilityLabel={t('chat.placeholder')}
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     gap: spacing.xs,
   },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     textAlignVertical: 'top',
     outlineWidth: 0,
   },
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
   send: {
     width: layout.controlHeight,
     height: layout.controlHeight,
-    borderRadius: radius.md,
+    borderRadius: layout.controlHeight / 2,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

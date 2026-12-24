@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { authApi } from '@/services/authApi';
 import { farmerApi } from '@/services/farmerApi';
 import type { AuthUser, FarmerProfile, FarmerProfileUpdate, LoginRequest, RegisterRequest } from '@/types';
+import { removeItem, StorageKeys } from '@/utils/storage';
 
 type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -10,7 +11,7 @@ interface SessionContextValue {
   status: SessionStatus;
   user: AuthUser | null;
   profile: FarmerProfile | null;
-  login: (request: LoginRequest) => Promise<FarmerProfile>;
+  login: (request: LoginRequest, keepSignedIn?: boolean) => Promise<FarmerProfile>;
   register: (request: RegisterRequest) => Promise<FarmerProfile>;
   logout: () => Promise<void>;
   updateProfile: (changes: FarmerProfileUpdate) => Promise<FarmerProfile>;
@@ -47,8 +48,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (request: LoginRequest) => {
+  const login = useCallback(async (request: LoginRequest, keepSignedIn = true) => {
     const result = await authApi.login(request);
+    if (!keepSignedIn) await removeItem(StorageKeys.session);
     setUser(result.session.user);
     setProfile(result.profile);
     setStatus('signedIn');

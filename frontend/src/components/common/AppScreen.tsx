@@ -61,34 +61,37 @@ export function AppScreen({
 
   const content = (
     <View style={styles.column}>
-      {header}
       {body}
       {footer}
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={edges}>
-      {keyboard ? (
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          {content}
-        </KeyboardAvoidingView>
-      ) : (
-        content
-      )}
+    <SafeAreaView style={styles.root} edges={edges.filter((edge) => edge !== 'bottom')}>
+      {header}
+      <SafeAreaView style={styles.page} edges={edges.includes('bottom') ? ['bottom'] : []}>
+        {keyboard ? (
+          <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+            {content}
+          </KeyboardAvoidingView>
+        ) : (
+          content
+        )}
+      </SafeAreaView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
+  root: { flex: 1, backgroundColor: colors.header },
+  page: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   column: { flex: 1, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
-    gap: spacing.xl,
+    gap: spacing.lg,
   },
 });

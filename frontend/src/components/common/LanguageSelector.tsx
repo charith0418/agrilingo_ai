@@ -7,10 +7,10 @@ import { LANGUAGES } from '@/types';
 
 import { AppText } from './AppText';
 
-export const LanguageSelector = memo(function LanguageSelector() {
+export const LanguageSelector = memo(function LanguageSelector({ centered = false }: { centered?: boolean }) {
   const { language, setLanguage, t } = useTranslation();
   return (
-    <View style={styles.container} accessibilityRole="radiogroup" accessibilityLabel={t('language.title')}>
+    <View style={[styles.container, centered && styles.centered]} accessibilityRole="radiogroup" accessibilityLabel={t('language.title')}>
       {LANGUAGES.map((code) => {
         const selected = code === language;
         return (
@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  centered: { alignSelf: 'center' },
   option: {
     minHeight: layout.minTouchTarget - spacing.sm,
     minWidth: 64,

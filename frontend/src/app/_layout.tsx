@@ -35,7 +35,7 @@ function RootNavigator() {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.gold} />
       </View>
     );
   }
@@ -72,7 +72,7 @@ export default function RootLayout() {
     <ThemeProvider value={navigationTheme}>
       <LanguageProvider>
         <SessionProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <RootNavigator />
         </SessionProvider>
       </LanguageProvider>
@@ -85,6 +85,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.header,
   },
 });

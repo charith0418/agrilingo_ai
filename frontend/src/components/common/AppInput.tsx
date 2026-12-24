@@ -13,6 +13,7 @@ export interface AppInputProps extends Omit<TextInputProps, 'style'> {
   label?: string;
   required?: boolean;
   error?: string;
+  invalid?: boolean;
   hint?: string;
   icon?: IconName;
   isPassword?: boolean;
@@ -23,6 +24,7 @@ export function AppInput({
   label,
   required = false,
   error,
+  invalid = false,
   hint,
   icon,
   isPassword = false,
@@ -35,7 +37,8 @@ export function AppInput({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const borderColor = error ? colors.error : focused ? colors.primary : colors.border;
+  const hasError = invalid || !!error;
+  const borderColor = hasError ? colors.error : focused ? colors.primary : colors.border;
 
   return (
     <View style={styles.container}>
@@ -43,11 +46,11 @@ export function AppInput({
       <View
         style={[
           styles.field,
-          { borderColor, borderWidth: focused || error ? 2 : 1 },
+          { borderColor, borderWidth: focused || hasError ? 2 : 1 },
           !editable && styles.disabled,
           multiline && styles.multiline,
         ]}>
-        {icon ? <Ionicons name={icon} size={20} color={colors.secondary} /> : null}
+        {icon ? <Ionicons name={icon} size={20} color={colors.textSecondary} /> : null}
         <TextInput
           ref={ref}
           {...inputProps}

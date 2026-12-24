@@ -1,49 +1,72 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/AppText';
-import { SEVERITY_STYLES } from '@/components/farmer/severity';
-import { AppScreen } from '@/components/common/AppScreen';
 import { AppHeader } from '@/components/common/AppHeader';
+import { AppScreen } from '@/components/common/AppScreen';
+import { AppText } from '@/components/common/AppText';
 import { StatusMessage } from '@/components/common/StatusMessage';
+import { ReportViewer } from '@/components/farmer/ReportViewer';
+import { SEVERITY_STYLES } from '@/components/farmer/severity';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSignedInUser } from '@/context/SessionContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { reportsApi } from '@/services/reportsApi';
 import { isOfflineError } from '@/services/apiError';
+import { reportsApi } from '@/services/reportsApi';
 import { colors, layout, radius, spacing } from '@/theme';
 import type { DiseaseReport } from '@/types';
 import { formatDate } from '@/utils/format';
+
+function openReport(report: DiseaseReport): void {
+  router.push({ pathname: '/reports/[id]', params: { id: report.id } });
+}
 
 export default function ReportsScreen() {
   const { t, tApiError, language } = useTranslation();
   const user = useSignedInUser();
   const loader = useCallback(() => reportsApi.getReports(user.id), [user.id]);
   const reports = useAsyncData(loader);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const renderItem = ({ item }: { item: DiseaseReport }) => (
-    <Pressable
-      onPress={() => router.push({ pathname: '/reports/[id]', params: { id: item.id } })}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.thumb}>
-        <Ionicons name="leaf-outline" size={26} color={colors.secondary} />
+  const data = reports.data ?? [];
+  const currentIndex = Math.min(selectedIndex, Math.max(0, data.length - 1));
+
+  const renderItem = ({ item, index }: { item: DiseaseReport; index: number }) => {
+    const severity = SEVERITY_STYLES[item.severity];
+    const selected = index === currentIndex;
+    return (
+      <View style={[styles.card, selected && styles.cardSelected]}>
+        <Pressable
+          onPress={() => setSelectedIndex(index)}
+          accessibilityRole="button"
+          accessibilityState={{ selected }}
+          style={styles.cardMain}>
+          <View style={styles.docIcon}>
+            <Ionicons name="document-text" size={24} color={colors.surface} />
+          </View>
+          <View style={styles.body}>
+            <AppText variant="bodyStrong">
+              {t('common.paddy')} – {item.diseaseName[language]}
+            </AppText>
+            <View style={styles.meta}>
+              <Ionicons name={severity.icon} size={14} color={severity.color} />
+              <AppText variant="caption" color={colors.textSecondary} style={styles.flex}>
+                {t(`reports.severityLevels.${item.severity}`)} · {formatDate(item.createdAt, language)}
+              </AppText>
+            </View>
+          </View>
+        </Pressable>
+        <Pressable
+          onPress={() => openReport(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('reports.openFull')}: ${item.diseaseName[language]}`}
+          style={styles.open}>
+          <Ionicons name="chevron-forward" size={22} color={colors.text} />
+        </Pressable>
       </View>
-      <View style={styles.body}>
-        <AppText variant="bodyStrong">{item.diseaseName[language]}</AppText>
-        <View style={styles.meta}>
-          <Ionicons name={SEVERITY_STYLES[item.severity].icon} size={14} color={SEVERITY_STYLES[item.severity].color} />
-          <AppText variant="small" color={colors.textSecondary} style={styles.flex}>
-            {t(`reports.severityLevels.${item.severity}`)} · {formatDate(item.createdAt, language)}
-          </AppText>
-        </View>
-      </View>
-      <Ionicons name="document-text-outline" size={20} color={colors.primary} />
-      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-    </Pressable>
-  );
+    );
+  };
 
   return (
     <AppScreen scroll={false} header={<AppHeader title={t('reports.title')} showBack />}>
@@ -57,7 +80,8 @@ export default function ReportsScreen() {
         />
       ) : (
         <FlatList
-          data={reports.data}
+          data={data}
+          extraData={currentIndex}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={styles.list}
@@ -71,6 +95,18 @@ export default function ReportsScreen() {
             />
           }
           ListEmptyComponent={<StatusMessage type="empty" icon="document-text-outline" message={t('reports.empty')} />}
+          ListFooterComponent={
+            data.length ? (
+              <View style={styles.viewer}>
+                <ReportViewer
+                  reports={data}
+                  index={currentIndex}
+                  onChangeIndex={setSelectedIndex}
+                  onOpen={openReport}
+                />
+              </View>
+            ) : undefined
+          }
         />
       )}
     </AppScreen>
@@ -78,27 +114,33 @@ export default function ReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, padding: layout.screenPadding, gap: spacing.md },
+  list: { flexGrow: 1, padding: layout.screenPadding, gap: spacing.sm },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    padding: layout.cardPadding,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  pressed: { backgroundColor: colors.primaryLight },
-  thumb: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
+  cardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  cardMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  docIcon: {
+    width: 40,
+    height: 46,
+    borderRadius: radius.sm,
+    backgroundColor: colors.error,
     alignItems: 'center',
     justifyContent: 'center',
   },
   body: { flex: 1, gap: spacing.xs },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
+  open: {
+    width: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewer: { marginTop: spacing.sm, paddingBottom: spacing.lg },
 });

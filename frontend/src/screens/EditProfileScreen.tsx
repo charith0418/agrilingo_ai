@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,10 +9,12 @@ import { AppButton } from '@/components/common/AppButton';
 import { StatusMessage } from '@/components/common/StatusMessage';
 import { AppScreen } from '@/components/common/AppScreen';
 import { AppHeader } from '@/components/common/AppHeader';
+import { IconField } from '@/components/common/IconField';
+import { images } from '@/constants/images';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession } from '@/context/SessionContext';
 import { isOfflineError } from '@/services/apiError';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 import type { FarmerProfile } from '@/types';
 import { delay } from '@/utils/async';
 import { validateProfile, type FarmerDetailsForm, type FieldErrors, type ProfileForm } from '@/utils/validation';
@@ -77,25 +80,28 @@ export default function EditProfileScreen() {
   return (
     <AppScreen keyboard edges={['top', 'bottom']} header={<AppHeader title={t('profile.editProfile')} showBack />}>
       <View style={styles.form}>
-        <AppInput
-          icon="person-outline"
-          label={t('register.fullName')}
-          required
-          placeholder={t('register.fullNamePlaceholder')}
-          value={values.fullName}
-          onChangeText={(v) => update('fullName', v)}
-          error={tError(errors.fullName)}
-          autoCapitalize="words"
-          testID="edit-name"
-        />
+        <Image source={images.farmerAvatar} style={styles.avatar} contentFit="cover" accessible={false} />
+        <IconField icon="person">
+          <AppInput
+            label={t('register.fullName')}
+            required
+            placeholder={t('register.fullNamePlaceholder')}
+            value={values.fullName}
+            onChangeText={(v) => update('fullName', v)}
+            error={tError(errors.fullName)}
+            autoCapitalize="words"
+            testID="edit-name"
+          />
+        </IconField>
         <FarmerDetailsFields values={values} errors={errors} onChange={updateDetails} />
       </View>
       {status ? <StatusMessage inline type={status.type} message={status.message} /> : null}
-      <AppButton title={t('profile.saveChanges')} icon="save-outline" onPress={save} loading={saving} testID="edit-save" />
+      <AppButton title={t('profile.saveChanges')} icon="checkmark" onPress={save} loading={saving} testID="edit-save" />
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.lg },
+  form: { gap: spacing.md },
+  avatar: { width: 104, height: 104, borderRadius: 52, alignSelf: 'center', borderWidth: 3, borderColor: colors.primaryLight },
 });

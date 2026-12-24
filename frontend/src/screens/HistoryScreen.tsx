@@ -9,16 +9,17 @@ import { AppHeader } from '@/components/common/AppHeader';
 import { StatusMessage } from '@/components/common/StatusMessage';
 import { useTranslation } from '@/context/LanguageContext';
 import { openHistoryItem, useHistory } from '@/hooks/useHistory';
+import type { IconName } from '@/components/common/icons';
 import type { TranslationKey } from '@/i18n';
 import { isOfflineError } from '@/services/apiError';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 import type { HistoryFilter, HistoryItem } from '@/types';
 import { formatDate } from '@/utils/format';
 
-const FILTERS: readonly { value: HistoryFilter; label: TranslationKey }[] = [
-  { value: 'all', label: 'history.filterAll' },
-  { value: 'disease', label: 'history.filterDisease' },
-  { value: 'fertilizer', label: 'history.filterFertilizer' },
+const FILTERS: readonly { value: HistoryFilter; label: TranslationKey; icon: IconName }[] = [
+  { value: 'all', label: 'history.filterAll', icon: 'grid' },
+  { value: 'disease', label: 'history.filterDisease', icon: 'leaf' },
+  { value: 'fertilizer', label: 'history.filterFertilizer', icon: 'calculator' },
 ];
 
 export default function HistoryScreen() {
@@ -116,8 +117,8 @@ export default function HistoryScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 style={[styles.filterChip, selected && styles.filterChipSelected]}>
-                {selected ? <Ionicons name="checkmark" size={16} color={colors.surface} /> : null}
-                <AppText variant="small" color={selected ? colors.surface : colors.text}>
+                <Ionicons name={f.icon} size={16} color={selected ? colors.gold : colors.secondary} />
+                <AppText variant="small" color={selected ? colors.onHeader : colors.text}>
                   {t(f.label)}
                 </AppText>
               </Pressable>
@@ -131,7 +132,7 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  controls: { paddingHorizontal: layout.screenPadding, gap: spacing.md, paddingBottom: spacing.md },
+  controls: { paddingHorizontal: layout.screenPadding, gap: spacing.md, paddingTop: spacing.lg, paddingBottom: spacing.md },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { Share } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
 import { ReportPreview } from '@/components/farmer/ReportPreview';
 import { StatusMessage } from '@/components/common/StatusMessage';
@@ -11,6 +11,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { isOfflineError } from '@/services/apiError';
 import { reportsApi } from '@/services/reportsApi';
+import { colors, radius, spacing } from '@/theme';
 import { formatDate } from '@/utils/format';
 
 export default function ReportDetailScreen() {
@@ -55,10 +56,16 @@ export default function ReportDetailScreen() {
         />
       ) : (
         <>
-          <ReportPreview report={data} />
+          <View style={styles.frame}>
+            <ReportPreview report={data} />
+          </View>
           {appConfig.useMockApi ? <StatusMessage inline type="info" message={t('chat.disclaimer')} /> : null}
         </>
       )}
     </AppScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  frame: { backgroundColor: colors.header, borderRadius: radius.md, padding: spacing.xs },
+});
