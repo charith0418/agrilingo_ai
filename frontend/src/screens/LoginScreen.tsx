@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -29,6 +29,8 @@ interface SubmitError {
 export default function LoginScreen() {
   const { t, tError, tApiError } = useTranslation();
   const { login } = useSession();
+  const { fromGovernment } = useLocalSearchParams<{ fromGovernment?: string }>();
+  const governmentFlow = fromGovernment === '1';
   const passwordRef = useRef<TextInputInstance>(null);
 
   const [values, setValues] = useState<LoginRequest>({ contact: '', password: '' });
@@ -52,6 +54,9 @@ export default function LoginScreen() {
     setSubmitError(undefined);
     try {
       await login(values, remember);
+      if (governmentFlow) {
+        router.replace({ pathname: '/government-service-details', params: { service: 'registration' } } as Href);
+      }
     } catch (error) {
       setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
       setSubmitting(false);
@@ -153,7 +158,13 @@ export default function LoginScreen() {
           title={t('auth.createAccount')}
           icon="person-add"
           variant="secondary"
-          onPress={() => router.push('/register')}
+          onPress={() => {
+            if (governmentFlow) {
+              router.replace({ pathname: '/register', params: { fromGovernment: '1' } } as Href);
+            } else {
+              router.push('/register');
+            }
+          }}
           testID="login-register"
         />
 

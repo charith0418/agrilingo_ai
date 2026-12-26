@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -57,6 +57,8 @@ interface RegistrationFlowProps {
 function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationFlowProps) {
   const { t, tError, tApiError, language } = useTranslation();
   const { register } = useSession();
+  const { fromGovernment } = useLocalSearchParams<{ fromGovernment?: string }>();
+  const governmentFlow = fromGovernment === '1';
 
   const [step, setStep] = useState<Step>(0);
   const [account, setAccount] = useState<AccountDetails>(() => ({ ...EMPTY_ACCOUNT, ...initialDraft?.account }));
@@ -124,7 +126,16 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
         account: { fullName: account.fullName, contact: account.contact, password: account.password },
         farmer: parsedFarmer,
       });
-      await clearDraft();
+      // Registration has already succeeded. A local draft cleanup error
+      // must not prevent returning to the requested public service.
+      try {
+        await clearDraft();
+      } catch (error) {
+        console.warn('[registration] Could not clear local draft', error);
+      }
+      if (governmentFlow) {
+        router.replace({ pathname: '/government-service-details', params: { service: 'registration' } } as Href);
+      }
     } catch (error) {
       setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
       setSubmitting(false);
@@ -207,7 +218,13 @@ function RegistrationFlow({ initialDraft, saveDraft, clearDraft }: RegistrationF
             testID="register-confirm"
           />
           <AppButton title={t('common.next')} icon="person-add" onPress={nextFromAccount} testID="register-next-1" />
-          <Pressable onPress={() => router.back()} accessibilityRole="link" style={styles.link}>
+          <Pressable onPress={() => {
+            if (governmentFlow) {
+              router.replace({ pathname: '/login', params: { fromGovernment: '1' } } as Href);
+            } else {
+              router.back();
+            }
+          }} accessibilityRole="link" style={styles.link}>
             <AppText variant="small" color={colors.primary} align="center" style={styles.strong}>
               {t('register.haveAccount')}
             </AppText>

@@ -1,250 +1,377 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { AppInput } from '@/components/common/AppInput';
-import { AppButton } from '@/components/common/AppButton';
-import { AppText } from '@/components/common/AppText';
-import { StatusMessage } from '@/components/common/StatusMessage';
-import { AppScreen } from '@/components/common/AppScreen';
-import { AppHeader } from '@/components/common/AppHeader';
-import { FieldError } from '@/components/common/FieldLabel';
-import type { IconName } from '@/components/common/icons';
-import { SelectField } from '@/components/common/SelectField';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import FarmerCropFields, { FARMER_STAGES } from '@/components/farmer/FarmerCropFields';
 import { FertilizerResultCard } from '@/components/farmer/FertilizerResultCard';
-import { images } from '@/constants/images';
+import { FertilizerGlyph, STAGE_ART, useFertilizerCopy, type LocalCopy } from '@/components/farmer/FertilizerVisuals';
+import { appConfig } from '@/constants/config';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession, useSignedInUser } from '@/context/SessionContext';
+import { useAppTheme, type ThemeColors } from '@/context/ThemeContext';
 import { useFormOptions } from '@/hooks/useOptions';
 import { fertilizerApi } from '@/services/fertilizerApi';
 import { isOfflineError } from '@/services/apiError';
-import { colors, layout, radius, spacing } from '@/theme';
 import type { AreaUnit, FertilizerRecommendation, GrowthStage } from '@/types';
 import { isValidRecommendation } from '@/utils/fertilizerCalculator';
 import { convertArea, formatNumber, parseDecimal } from '@/utils/units';
 import { hasErrors, validateArea, type FieldError as ValidationError } from '@/utils/validation';
 
-interface CalculatorErrors {
-  area?: ValidationError;
-  stage?: ValidationError;
-}
+type IconName = keyof typeof Ionicons.glyphMap;
+type Step = 1 | 2 | 3 | 4;
+type Picker = 'district' | 'variety';
+interface CalculatorErrors { area?: ValidationError; stage?: ValidationError }
 
-interface FormRowProps {
-  icon: IconName;
-  label: string;
-  children: ReactNode;
-}
-
-function FormRow({ icon, label, children }: FormRowProps) {
-  return (
-    <View style={styles.formRow}>
-      <View style={styles.formLabel}>
-        <Ionicons name={icon} size={22} color={colors.secondary} />
-        <AppText variant="small" style={styles.formLabelText}>
-          {label}
-        </AppText>
-      </View>
-      <View style={styles.formControl}>{children}</View>
-    </View>
-  );
-}
-
-function openDetails(id: string): void {
-  router.push({ pathname: '/fertilizer-result', params: { id } });
-}
+const STEPS: { icon: IconName; label: LocalCopy }[] = [
+  { icon: 'map-outline', label: ['Field', 'ඉඩම', 'வயல்'] },
+  { icon: 'leaf-outline', label: ['Crop', 'වගාව', 'பயிர்'] },
+  { icon: 'flask-outline', label: ['Soil', 'පස', 'மண்'] },
+  { icon: 'clipboard-outline', label: ['Result', 'ප්‍රතිඵල', 'முடிவு'] },
+];
+const COPY = {
+  back: ['Back', 'ආපසු', 'பின்'],
+  next: ['Continue', 'ඉදිරියට', 'தொடர்க'],
+  field: ['Field details', 'වගා ඉඩමේ විස්තර', 'வயல் விவரங்கள்'],
+  crop: ['Cultivation details', 'වගා විස්තර', 'சாகுபடி விவரங்கள்'],
+  soil: ['Additional field information', 'අමතර වගා විස්තර', 'கூடுதல் வயல் விவரங்கள்'],
+  review: ['Review your calculation', 'ගණනය තහවුරු කරන්න', 'கணக்கீட்டைச் சரிபார்க்கவும்'],
+  district: ['District (optional)', 'දිස්ත්‍රික්කය (විකල්ප)', 'மாவட்டம் (விருப்பம்)'],
+  variety: ['Paddy variety (optional)', 'වී ප්‍රභේදය (විකල්ප)', 'நெல் வகை (விருப்பம்)'],
+  choose: ['Select', 'තෝරන්න', 'தேர்ந்தெடு'],
+  search: ['Search', 'සොයන්න', 'தேடுக'],
+  none: ['Not selected', 'තෝරා නැත', 'தேர்வு செய்யப்படவில்லை'],
+  close: ['Close', 'වසන්න', 'மூடு'],
+  unit: ['Area unit', 'වපසරියේ ඒකකය', 'பரப்பளவு அலகு'],
+  planting: ['Planting date (optional)', 'වගා කළ දිනය (විකල්ප)', 'நடவு தேதி (விருப்பம்)'],
+  irrigation: ['Irrigation (optional)', 'ජල සැපයුම (විකල්ප)', 'நீர்ப்பாசனம் (விருப்பம்)'],
+  season: ['Season (optional)', 'වගා කන්නය (විකල්ප)', 'பருவம் (விருப்பம்)'],
+  stage: ['Choose your current growth stage.', 'වර්තමාන වර්ධන අවධිය තෝරන්න.', 'தற்போதைய வளர்ச்சி நிலையைக் தேர்ந்தெடுக்கவும்.'],
+  demo: ['Demo calculator — quantities are examples, not instructions for applying fertilizer.', 'ආදර්ශ ගණකය — ප්‍රමාණ උදාහරණ පමණි. පොහොර යෙදීමට භාවිත නොකරන්න.', 'மாதிரி கணிப்பான் — அளவுகள் எடுத்துக்காட்டுகள் மட்டுமே. உரமிட பயன்படுத்த வேண்டாம்.'],
+  scope: ['Calculation uses area, unit and growth stage only. Optional details are not sent or saved yet.', 'ගණනයට වපසරිය, ඒකකය හා වගා අවධිය පමණක් භාවිත වේ. අමතර විස්තර තවම යවන්නේ හෝ සුරකින්නේ නැත.', 'கணக்கீட்டிற்கு பரப்பளவு, அலகு, வளர்ச்சி நிலை மட்டுமே பயன்படும். விருப்ப விவரங்கள் இன்னும் அனுப்பப்படவோ சேமிக்கப்படவோ இல்லை.'],
+  soilQuestion: ['Do you have a soil test?', 'පාංශු පරීක්ෂණ වාර්තාවක් තිබේද?', 'மண் பரிசோதனை அறிக்கை உள்ளதா?'],
+  yes: ['Yes', 'ඔව්', 'ஆம்'],
+  no: ['No', 'නැත', 'இல்லை'],
+  soilNotes: ['Soil test information (optional)', 'පාංශු පරීක්ෂණ තොරතුරු (විකල්ප)', 'மண் பரிசோதனை விவரங்கள் (விருப்பம்)'],
+  previous: ['Previously applied fertilizer (optional)', 'මීට පෙර යෙදූ පොහොර (විකල්ප)', 'ஏற்கெனவே பயன்படுத்திய உரம் (விருப்பம்)'],
+  checking: ['Preparing your recommendation…', 'නිර්දේශය සකස් කරමින්…', 'பரிந்துரையைத் தயாரிக்கிறது…'],
+  offline: ['Connection unavailable', 'සම්බන්ධතාව නොමැත', 'இணைப்பு கிடைக்கவில்லை'],
+  failed: ['Unable to calculate', 'ගණනය කළ නොහැක', 'கணக்கிட முடியவில்லை'],
+  edit: ['Edit details', 'විස්තර වෙනස් කරන්න', 'விவரங்களை மாற்றவும்'],
+  confirm: ['Confirm fertilizer needs with an agricultural officer before application.', 'පොහොර යෙදීමට පෙර කෘෂිකර්ම නිලධාරියෙකුගෙන් තහවුරු කරගන්න.', 'உரமிடுவதற்கு முன் விவசாய அதிகாரியிடம் உறுதிப்படுத்தவும்.'],
+} as const;
 
 export default function FertilizerCalculatorScreen() {
   const { t, tError, tApiError } = useTranslation();
+  const { colors: C, dark } = useAppTheme();
+  const tr = useFertilizerCopy();
+  const s = useMemo(() => styles(C), [C]);
   const user = useSignedInUser();
   const { profile } = useSession();
   const options = useFormOptions();
-
+  const [step, setStep] = useState<Step>(1);
   const [area, setArea] = useState('');
   const [unit, setUnit] = useState<AreaUnit>(profile?.areaUnit ?? 'acres');
   const [stage, setStage] = useState<GrowthStage | ''>('');
+  const [district, setDistrict] = useState('');
+  const [variety, setVariety] = useState('');
+  const [planting, setPlanting] = useState('');
+  const [irrigation, setIrrigation] = useState('');
+  const [season, setSeason] = useState('');
+  const [soilTest, setSoilTest] = useState<'yes' | 'no' | ''>('');
+  const [soilNotes, setSoilNotes] = useState('');
+  const [previous, setPrevious] = useState('');
+  const [picker, setPicker] = useState<Picker | null>(null);
+  const [query, setQuery] = useState('');
   const [errors, setErrors] = useState<CalculatorErrors>({});
   const [submitError, setSubmitError] = useState<{ message: string; offline: boolean }>();
   const [result, setResult] = useState<FertilizerRecommendation>();
   const [calculating, setCalculating] = useState(false);
+  const running = useRef(false);
+  const mounted = useRef(true);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const entrance = useRef(new Animated.Value(1)).current;
 
-  const areaError = tError(errors.area);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    entrance.setValue(1);
+    AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
+      if (!active || reduced) return;
+      entrance.setValue(0);
+      Animated.timing(entrance, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', enabled => {
+      if (enabled) { entrance.stopAnimation(); entrance.setValue(1); }
+    });
+    return () => { active = false; entrance.stopAnimation(); subscription.remove(); };
+  }, [step, entrance]);
+
   const parsedArea = parseDecimal(area);
   const otherUnit: AreaUnit = unit === 'acres' ? 'hectares' : 'acres';
-  const showConversion = Number.isFinite(parsedArea) && parsedArea > 0;
-
-  const changeUnit = (next: AreaUnit) => {
-    if (next === unit) return;
-    if (showConversion) setArea(formatNumber(convertArea(parsedArea, unit, next), 3));
-    setUnit(next);
-  };
-
-  const applyFarmArea = () => {
-    if (!profile) return;
-    setArea(String(profile.cultivationArea));
-    setUnit(profile.areaUnit);
-    setErrors((e) => ({ ...e, area: undefined }));
-  };
-
-  const calculate = async () => {
-    const areaResult = validateArea(area, unit);
-    const nextErrors: CalculatorErrors = {
-      area: areaResult.error,
-      stage: stage ? undefined : { key: 'validation.selectStage' },
-    };
-    setErrors(nextErrors);
-    if (hasErrors(nextErrors) || areaResult.value === undefined || !stage) return;
-
-    setCalculating(true);
-    setResult(undefined);
-    setSubmitError(undefined);
-    try {
-      const recommendation = await fertilizerApi.calculateFertilizer({
-        farmerId: user.id,
-        area: areaResult.value,
-        unit,
-        stage,
-      });
-      if (isValidRecommendation(recommendation)) setResult(recommendation);
-      else setSubmitError({ message: t('fertilizer.invalidResult'), offline: false });
-    } catch (error) {
-      setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
-    } finally {
-      setCalculating(false);
+  const areaError = tError(errors.area);
+  const stageError = tError(errors.stage);
+  function clearResult() { setResult(undefined); setSubmitError(undefined); }
+  function move(next: Step) {
+    if (running.current) return;
+    setStep(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
+  function changeUnit(next: AreaUnit) {
+    if (next === unit || running.current) return;
+    if (Number.isFinite(parsedArea) && parsedArea > 0) {
+      // Keep the numeric input parseable without localized thousands separators.
+      setArea(String(Number(convertArea(parsedArea, unit, next).toFixed(3))));
     }
-  };
+    setUnit(next); setErrors(e => ({ ...e, area: undefined })); clearResult();
+  }
+  function applyFarmArea() {
+    if (!profile || running.current) return;
+    setArea(String(profile.cultivationArea)); setUnit(profile.areaUnit);
+    setErrors(e => ({ ...e, area: undefined })); clearResult();
+  }
+  function goNext() {
+    if (step === 1) {
+      const checked = validateArea(area, unit);
+      setErrors(e => ({ ...e, area: checked.error }));
+      if (checked.value === undefined || checked.error) return;
+      move(2);
+    } else if (step === 2) {
+      if (!stage) { setErrors(e => ({ ...e, stage: { key: 'validation.selectStage' } })); return; }
+      move(3);
+    } else if (step === 3) { move(4); }
+  }
+  function back() {
+    if (running.current) return;
+    if (step > 1) { move((step - 1) as Step); }
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }
+  async function calculate() {
+    if (running.current) return;
+    const checked = validateArea(area, unit);
+    const next: CalculatorErrors = { area: checked.error, stage: stage ? undefined : { key: 'validation.selectStage' } };
+    setErrors(next);
+    if (checked.error || checked.value === undefined) { move(1); return; }
+    if (hasErrors(next) || !stage) { move(2); return; }
+    running.current = true; setCalculating(true); clearResult();
+    try {
+      // Preserve the existing API contract. Other wizard fields are local previews only.
+      const recommendation = await fertilizerApi.calculateFertilizer({ farmerId: user.id, area: checked.value, unit, stage });
+      if (!mounted.current) return;
+      if (isValidRecommendation(recommendation)) {
+        setResult(recommendation);
+        scroll.current?.scrollTo({ y: 0, animated: false });
+      } else setSubmitError({ message: t('fertilizer.invalidResult'), offline: false });
+    } catch (error) {
+      if (mounted.current) setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
+    } finally {
+      running.current = false;
+      if (mounted.current) setCalculating(false);
+    }
+  }
+
+  const activePickerOptions = picker === 'district' ? options.districts : options.varieties;
+  const pickerResults = activePickerOptions.filter(o => o.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const selectedDistrict = options.districts.find(o => o.value === district)?.label;
+  const selectedVariety = options.varieties.find(o => o.value === variety)?.label;
+  function openPicker(name: Picker) { setQuery(''); setPicker(name); }
+  function icon(name: IconName) { return <View style={s.icon}><Ionicons name={name} size={23} color={C.primary} /></View>; }
+  function helper(message: string) { return <View style={s.notice}><Ionicons name="information-circle-outline" color={C.warning} size={22} /><Text style={s.helper}>{message}</Text></View>; }
+  function selection(label: string, value: string | undefined, onPress: () => void) {
+    return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={s.select}>
+      <View style={{ flex: 1, gap: 4 }}><Text style={s.caption}>{label}</Text><Text style={s.label}>{value || tr(COPY.choose)}</Text></View>
+      <Ionicons name="chevron-down" size={19} color={C.textSecondary} />
+    </Pressable>;
+  }
+  function chips<T extends string>(label: string, list: { value: T; label: string }[], selected: string, choose: (v: T) => void) {
+    return <View style={{ gap: 8 }}><Text style={s.label}>{label}</Text><View style={s.chips}>
+      {list.map(o => <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected === o.value }} key={o.value}
+        onPress={() => choose(o.value)} style={[s.chip, selected === o.value && s.selected]}>
+        <Text style={[s.chipText, selected === o.value && { color: C.primary }]}>{o.label}</Text>
+        {selected === o.value && <Ionicons name="checkmark-circle" size={17} color={C.primary} />}
+      </Pressable>)}
+    </View></View>;
+  }
 
   return (
-    <AppScreen keyboard header={<AppHeader title={t('fertilizer.title')} />} contentStyle={styles.content}>
-      <View style={styles.banner}>
-        <Image source={images.fertilizerBanner} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-        <View style={styles.bannerText}>
-          <AppText variant="heading" maxFontSizeMultiplier={1.2} style={styles.strong}>
-            {t('fertilizer.bannerTitle')}
-          </AppText>
-          <AppText variant="caption" maxFontSizeMultiplier={1.2}>
-            {t('fertilizer.bannerText')}
-          </AppText>
-        </View>
+    <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <View style={s.header}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr(COPY.back)} disabled={calculating} onPress={back} style={s.iconButton}>
+          <Ionicons name="arrow-back" size={23} color={C.primary} />
+        </Pressable>
+        <Text style={s.headerTitle}>{t('fertilizer.title')}</Text>
+        <Ionicons name="calculator-outline" size={25} color={C.primary} />
       </View>
-
-      <View style={styles.form}>
-        <FormRow icon="leaf" label={t('common.crop')}>
-          <View style={styles.fixedValue}>
-            <AppText>{t('common.paddy')}</AppText>
-          </View>
-        </FormRow>
-
-        <FormRow icon="grid" label={t('fertilizer.cultivationArea')}>
-          <View style={styles.areaRow}>
-            <View style={styles.areaInput}>
-              <AppInput
-                accessibilityLabel={t('fertilizer.cultivationArea')}
-                placeholder={t('fertilizer.areaPlaceholder')}
-                value={area}
-                onChangeText={(text) => {
-                  setArea(text);
-                  if (errors.area) setErrors((e) => ({ ...e, area: undefined }));
+      <View style={s.progress}>
+        {STEPS.map((item, i) => {
+          const active = i + 1 === step;
+          const done = i + 1 < step;
+          return <View key={item.icon} style={s.progressItem} accessible accessibilityLabel={tr(item.label)} accessibilityState={{ selected: active }}>
+            <View style={[s.progressCircle, (active || done) && { backgroundColor: C.primaryLight, borderColor: C.primary }]}>
+              <Ionicons name={done ? 'checkmark' : item.icon} size={20} color={active || done ? C.primary : C.textSecondary} />
+            </View>
+            <Text style={[s.progressText, (active || done) && { color: C.primary, fontWeight: '700' }]}>{tr(item.label)}</Text>
+          </View>;
+        })}
+      </View>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+          <Animated.View style={{ gap: 14, opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+            {step === 1 && <>
+              <View style={s.banner}>
+                <Image source={require('../assets/fertilizer/fertilizer-calculator-banner.png')} style={s.bannerImage} contentFit="cover" contentPosition="bottom" accessible={false} />
+                <View style={s.bannerShade}><Text style={s.bannerTitle}>{t('fertilizer.bannerTitle')}</Text><Text style={s.bannerText}>{t('fertilizer.bannerText')}</Text></View>
+              </View>
+              {appConfig.useMockApi && helper(tr(COPY.demo))}
+              <View style={s.card}>
+                <View style={s.row}>{icon('map-outline')}<Text style={s.heading}>{tr(COPY.field)}</Text></View>
+                <Text style={s.label}>{t('fertilizer.cultivationArea')}</Text>
+                <TextInput testID="fertilizer-area" accessibilityLabel={t('fertilizer.cultivationArea')} style={[s.input, !!areaError && { borderColor: C.error }]} value={area}
+                  onChangeText={v => { setArea(v); setErrors(e => ({ ...e, area: undefined })); clearResult(); }}
+                  placeholder={t('fertilizer.areaPlaceholder')} placeholderTextColor={C.textSecondary} keyboardType="decimal-pad" />
+                {!!areaError && <Text style={s.error} accessibilityLiveRegion="polite">{areaError}</Text>}
+                {chips(tr(COPY.unit), options.units, unit, changeUnit)}
+                {Number.isFinite(parsedArea) && parsedArea > 0 && !areaError && <Text style={s.caption}>{t('fertilizer.convertedArea', { value: formatNumber(convertArea(parsedArea, unit, otherUnit), 3), unit: t(`units.${otherUnit}`) })}</Text>}
+                {profile && <Pressable accessibilityRole="button" style={s.farmLink} onPress={applyFarmArea}>
+                  <Ionicons name="location-outline" color={C.primary} size={20} /><Text style={s.link}>{t('fertilizer.useMyFarm', { area: formatNumber(profile.cultivationArea), unit: t(`units.${profile.areaUnit}`) })}</Text>
+                </Pressable>}
+                {selection(tr(COPY.district), selectedDistrict, () => openPicker('district'))}
+              </View>
+              {helper(tr(COPY.scope))}
+            </>}
+            {step === 2 && <>
+              <FarmerCropFields
+                varietyLabel={selectedVariety}
+                onSelectVariety={() => openPicker('variety')}
+                onUnknownVariety={() => setVariety('')}
+                planting={planting}
+                onPlantingChange={setPlanting}
+                irrigation={irrigation}
+                onIrrigationChange={setIrrigation}
+                season={season}
+                onSeasonChange={setSeason}
+                stage={stage}
+                onStageChange={value => {
+                  setStage(value);
+                  setErrors(e => ({ ...e, stage: undefined }));
+                  clearResult();
                 }}
-                invalid={!!areaError}
-                keyboardType="decimal-pad"
-                returnKeyType="done"
-                testID="fertilizer-area"
+                stageError={stageError}
               />
-            </View>
-            <View style={styles.unitInput}>
-              <SelectField value={unit} options={options.units} onChange={changeUnit} />
-            </View>
-          </View>
-          {areaError ? <FieldError message={areaError} /> : null}
-          {showConversion && !errors.area ? (
-            <AppText variant="caption" color={colors.textSecondary}>
-              {t('fertilizer.convertedArea', {
-                value: formatNumber(convertArea(parsedArea, unit, otherUnit), 3),
-                unit: t(`units.${otherUnit}`),
-              })}
-            </AppText>
-          ) : null}
-          {profile ? (
-            <Pressable onPress={applyFarmArea} accessibilityRole="button" style={styles.farmLink}>
-              <AppText variant="small" color={colors.primary} style={styles.strong}>
-                {t('fertilizer.useMyFarm', {
-                  area: formatNumber(profile.cultivationArea),
-                  unit: t(`units.${profile.areaUnit}`),
-                })}
-              </AppText>
-            </Pressable>
-          ) : null}
-        </FormRow>
-
-        <FormRow icon="flower" label={t('fertilizer.growthStage')}>
-          <SelectField
-            placeholder={t('fertilizer.growthStagePlaceholder')}
-            value={stage}
-            options={options.stages}
-            onChange={(value) => {
-              setStage(value);
-              setErrors((e) => ({ ...e, stage: undefined }));
-            }}
-            error={tError(errors.stage)}
-            testID="fertilizer-stage"
-          />
-        </FormRow>
-
-        {submitError ? (
-          <StatusMessage
-            inline
-            type={submitError.offline ? 'offline' : 'error'}
-            message={submitError.message}
-            onDismiss={() => setSubmitError(undefined)}
-          />
-        ) : null}
-
-        <AppButton
-          title={t('fertilizer.calculate')}
-          icon="calculator"
-          onPress={calculate}
-          loading={calculating}
-          testID="fertilizer-calculate"
-        />
-
-        {result ? <FertilizerResultCard result={result} onViewDetails={() => openDetails(result.id)} /> : null}
-
-        <StatusMessage inline type="warning" message={t('fertilizer.guidelineNote')} />
-      </View>
-    </AppScreen>
+              {helper(tr(COPY.scope))}
+            </>}
+            {step === 3 && <>
+              <View style={s.card}>
+                <View style={s.row}>{icon('flask-outline')}<Text style={s.heading}>{tr(COPY.soil)}</Text></View>
+                {chips(tr(COPY.soilQuestion), [{ value: 'yes' as const, label: tr(COPY.yes) }, { value: 'no' as const, label: tr(COPY.no) }], soilTest, v => { setSoilTest(v); if (v === 'no') setSoilNotes(''); })}
+                {soilTest === 'yes' && <><Text style={s.label}>{tr(COPY.soilNotes)}</Text><TextInput value={soilNotes} onChangeText={setSoilNotes} style={[s.input, s.multiline]} multiline maxLength={500} accessibilityLabel={tr(COPY.soilNotes)} /></>}
+                <Text style={s.label}>{tr(COPY.previous)}</Text>
+                <TextInput value={previous} onChangeText={setPrevious} style={[s.input, s.multiline]} multiline maxLength={500} accessibilityLabel={tr(COPY.previous)} />
+              </View>
+              {helper(tr(COPY.scope))}
+            </>}
+            {step === 4 && <>
+              {result ? <>
+                <FertilizerResultCard result={result} onViewDetails={() => router.push({ pathname: '/fertilizer-result', params: { id: result.id } })} />
+                <View style={s.card}>
+                  <Text style={s.heading}>{t('fertilizer.applicationAdvice')}</Text>
+                  {result.advice.map(key => <View key={key} style={s.row}><Ionicons name="checkmark-circle-outline" size={21} color={C.success} /><Text style={s.helper}>{t(`fertilizer.advice.${key}`)}</Text></View>)}
+                  <Text style={s.heading}>{t('fertilizer.notesTitle')}</Text>
+                  {result.notes.map(key => <View key={key} style={s.row}><Ionicons name="information-circle-outline" size={21} color={C.warning} /><Text style={s.helper}>{t(`fertilizer.notes.${key}`)}</Text></View>)}
+                </View>
+                {helper(tr(COPY.confirm))}
+              </> : <>
+                <View style={s.card}>
+                  <View style={s.row}>{icon('clipboard-outline')}<Text style={s.heading}>{tr(COPY.review)}</Text></View>
+                  <Text style={s.caption}>{t('fertilizer.cultivationArea')}</Text>
+                  <Text style={s.reviewValue}>{formatNumber(parsedArea)} {t(`units.${unit}`)}</Text>
+                  <Text style={s.caption}>{t('fertilizer.growthStage')}</Text>
+                  {stage && <View style={s.row}><FertilizerGlyph appearance={STAGE_ART[stage]} /><Text style={s.label}>{tr(FARMER_STAGES.find(item => item.value === stage)!.title)}</Text></View>}
+                  {appConfig.useMockApi && helper(tr(COPY.demo))}
+                </View>
+                {helper(tr(COPY.scope))}
+                {calculating && <View accessibilityLiveRegion="polite" style={[s.card, { alignItems: 'center' }]}><ActivityIndicator size="large" color={C.primary} /><Text style={s.label}>{tr(COPY.checking)}</Text></View>}
+                {!!submitError && <View style={s.notice}><Ionicons name={submitError.offline ? 'cloud-offline-outline' : 'alert-circle-outline'} color={C.error} size={22} />
+                  <View style={{ flex: 1, gap: 5 }}><Text style={s.label}>{tr(submitError.offline ? COPY.offline : COPY.failed)}</Text><Text style={s.caption}>{submitError.message}</Text></View>
+                </View>}
+              </>}
+            </>}
+          </Animated.View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+      <SafeAreaView edges={['bottom']} style={s.footer}>
+        <Pressable accessibilityRole="button" accessibilityState={{ disabled: calculating, busy: calculating }} disabled={calculating}
+          style={({ pressed }) => [s.primary, (pressed || calculating) && { opacity: .73 }]}
+          onPress={step < 4 ? goNext : result ? () => { clearResult(); move(1); } : calculate}>
+          {calculating ? <ActivityIndicator color={C.onHeader} /> : <Ionicons name={step < 4 ? 'arrow-forward' : result ? 'create-outline' : 'calculator-outline'} size={22} color={C.onHeader} />}
+          <Text style={s.primaryText}>{step < 4 ? tr(COPY.next) : calculating ? tr(COPY.checking) : result ? tr(COPY.edit) : t('fertilizer.calculate')}</Text>
+        </Pressable>
+      </SafeAreaView>
+      <Modal visible={picker !== null} onRequestClose={() => setPicker(null)} animationType="none" transparent>
+        <View style={s.modalBackdrop}>
+          <SafeAreaView edges={['bottom']} style={s.modalSheet}>
+            <View style={s.row}><Text style={s.heading}>{tr(picker === 'district' ? COPY.district : COPY.variety)}</Text><Pressable accessibilityRole="button" accessibilityLabel={tr(COPY.close)} onPress={() => setPicker(null)} style={s.iconButton}><Ionicons name="close" size={24} color={C.primary} /></Pressable></View>
+            <TextInput value={query} onChangeText={setQuery} placeholder={tr(COPY.search)} placeholderTextColor={C.textSecondary} accessibilityLabel={tr(COPY.search)} style={s.input} />
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 330 }}>
+              <Pressable style={s.pickerRow} onPress={() => { if (picker === 'district') setDistrict(''); else setVariety(''); setPicker(null); }}><Text style={s.label}>{tr(COPY.none)}</Text></Pressable>
+              {pickerResults.map(o => <Pressable key={o.value} accessibilityRole="button" style={s.pickerRow} onPress={() => { if (picker === 'district') setDistrict(o.value); else setVariety(o.value); setPicker(null); }}><Text style={s.label}>{o.label}</Text></Pressable>)}
+            </ScrollView>
+          </SafeAreaView>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: 0, paddingTop: 0 },
-  banner: { width: '100%', aspectRatio: 666 / 246, justifyContent: 'center' },
-  bannerText: { width: '58%', paddingLeft: layout.screenPadding, gap: spacing.xs },
-  strong: { fontWeight: '700' },
-  form: { gap: spacing.lg, paddingHorizontal: layout.screenPadding },
-  formRow: { flexDirection: 'row', gap: spacing.md },
-  formLabel: {
-    flex: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: layout.controlHeight,
-    alignSelf: 'flex-start',
-  },
-  formLabelText: { flex: 1, fontWeight: '600' },
-  formControl: { flex: 7, gap: spacing.xs },
-  fixedValue: {
-    minHeight: layout.controlHeight,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
-  areaRow: { flexDirection: 'row', gap: spacing.sm },
-  areaInput: { flex: 4 },
-  unitInput: { flex: 6 },
-  farmLink: { minHeight: layout.minTouchTarget, justifyContent: 'center' },
+const styles = (C: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.background },
+  header: { flexDirection: 'row', alignItems: 'center', padding: 13, gap: 10, borderBottomColor: C.border, borderBottomWidth: 1 },
+  iconButton: { width: 44, height: 44, borderRadius: 13, backgroundColor: C.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: 21, fontWeight: '800', color: C.text },
+  progress: { flexDirection: 'row', padding: 10, gap: 5, backgroundColor: C.surface, borderBottomWidth: 1, borderColor: C.border },
+  progressItem: { flex: 1, alignItems: 'center', gap: 5 },
+  progressCircle: { width: 38, height: 38, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' },
+  progressText: { color: C.textSecondary, fontSize: 11, textAlign: 'center' },
+  content: { padding: 13, paddingBottom: 24 },
+  banner: { minHeight: 174, borderRadius: 19, overflow: 'hidden', justifyContent: 'center', backgroundColor: C.header },
+  bannerImage: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, width: '100%', height: '100%' },
+  bannerShade: { padding: 15, width: '58%', borderTopRightRadius: 17, borderBottomRightRadius: 17, backgroundColor: 'rgba(7,38,26,0.60)', gap: 7 },
+  bannerTitle: { color: '#FFFFFF', fontSize: 21, fontWeight: '800' },
+  bannerText: { color: '#EDF4E6', fontSize: 13, lineHeight: 21 },
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 18, padding: 15, gap: 13 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  icon: { width: 43, height: 43, borderRadius: 13, backgroundColor: C.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  heading: { flex: 1, fontSize: 18, fontWeight: '800', color: C.text, lineHeight: 26 },
+  caption: { fontSize: 13, color: C.textSecondary, lineHeight: 20 },
+  helper: { flex: 1, color: C.textSecondary, fontSize: 13, lineHeight: 21 },
+  label: { fontSize: 14, fontWeight: '700', color: C.text, flexShrink: 1 },
+  input: { minHeight: 52, padding: 13, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.background, color: C.text, fontSize: 17 },
+  multiline: { minHeight: 85, textAlignVertical: 'top', fontSize: 14 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  chip: { flexGrow: 1, minHeight: 47, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.background, padding: 10, gap: 6 },
+  chipText: { fontSize: 14, color: C.text, fontWeight: '600', flexShrink: 1 },
+  selected: { borderColor: C.primary, backgroundColor: C.primaryLight },
+  farmLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  link: { flex: 1, color: C.primary, fontSize: 14, fontWeight: '700' },
+  select: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 13, minHeight: 56, backgroundColor: C.background },
+  stageGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  stage: { width: '48.5%', minHeight: 118, borderWidth: 1, borderColor: C.border, borderRadius: 16, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center', padding: 12, gap: 8 },
+  stageText: { textAlign: 'center', color: C.text, fontSize: 13, fontWeight: '700', lineHeight: 19 },
+  stageCheck: { position: 'absolute', top: 8, right: 8 },
+  notice: { borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 13, backgroundColor: C.surface, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
+  error: { fontSize: 13, lineHeight: 20, color: C.error },
+  reviewValue: { color: C.primary, fontWeight: '800', fontSize: 25 },
+  footer: { paddingHorizontal: 13, paddingTop: 9, paddingBottom: 9, backgroundColor: C.background, borderTopWidth: 1, borderColor: C.border },
+  primary: { minHeight: 54, borderRadius: 15, backgroundColor: C.header, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 13, gap: 8 },
+  primaryText: { flexShrink: 1, color: C.onHeader, fontWeight: '800', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  modalBackdrop: { flex: 1, backgroundColor: C.overlay, justifyContent: 'flex-end' },
+  modalSheet: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 17, gap: 13, maxHeight: '85%' },
+  pickerRow: { minHeight: 49, justifyContent: 'center', paddingHorizontal: 5, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.border },
 });

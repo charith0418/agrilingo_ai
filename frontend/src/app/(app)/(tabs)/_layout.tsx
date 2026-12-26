@@ -1,46 +1,207 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router/js-tabs';
-import type { ColorValue } from 'react-native';
+import {
+  useRouter,
+} from 'expo-router';
 
-import type { IconName } from '@/components/common/icons';
-import { useTranslation } from '@/context/LanguageContext';
-import { colors } from '@/theme';
+import {
+  Tabs,
+} from 'expo-router/js-tabs';
 
-function tabIcon(name: IconName, focusedName: IconName) {
-  function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
-    return <Ionicons name={focused ? focusedName : name} size={size} color={typeof color === 'string' ? color : undefined} />;
-  }
-  return TabIcon;
-}
+import {
+  useAppTheme,
+} from '@/context/ThemeContext';
+
+import BottomNavigation, {
+  type BottomTab,
+} from '@/components/BottomNavigation';
+
+// ==========================================
+// FARMER SERVICES NAVIGATION
+// ==========================================
 
 export default function TabsLayout() {
-  const { t } = useTranslation();
+
+  const router = useRouter();
+
+  const { colors } = useAppTheme();
+
+  // ========================================
+  // NAVIGATION HANDLER
+  // ========================================
+
+  function handleNavigation(
+    tab: BottomTab,
+  ) {
+
+    switch (tab) {
+
+      // ------------------------------------
+      // ORIGINAL MAIN DASHBOARD
+      // ------------------------------------
+
+      case 'home':
+
+        router.navigate('/');
+
+        break;
+
+      // ------------------------------------
+      // DISEASE DETECTION
+      // ------------------------------------
+
+      case 'scan':
+
+        router.navigate('/paddy-check');
+
+        break;
+
+      // ------------------------------------
+      // ALL SERVICES MENU
+      // ------------------------------------
+
+      case 'services':
+
+        router.navigate({
+
+          pathname: '/',
+
+          params: {
+            openServices: '1',
+          },
+
+        });
+
+        break;
+
+      // ------------------------------------
+      // FARMER HISTORY
+      // ------------------------------------
+
+      case 'history':
+
+        router.navigate('/history');
+
+        break;
+
+      // ------------------------------------
+      // FARMER PROFILE
+      // ------------------------------------
+
+      case 'profile':
+
+        router.navigate('/profile');
+
+        break;
+
+    }
+
+  }
+
+  // ========================================
+  // DETERMINE ACTIVE TAB
+  // ========================================
+
+  function getActiveTab(
+    routeName: string,
+  ): BottomTab {
+
+    switch (routeName) {
+
+      case 'dashboard':
+
+        return 'home';
+
+      case 'history':
+
+        return 'history';
+
+      case 'profile':
+
+        return 'profile';
+
+      case 'fertilizer':
+
+      case 'chat':
+
+      default:
+
+        return 'services';
+
+    }
+  }
+
+  // ========================================
+  // MAIN TAB NAVIGATOR
+  // ========================================
 
   return (
+
     <Tabs
+
       screenOptions={{
+
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 60 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
-        tabBarHideOnKeyboard: true,
-        sceneStyle: { backgroundColor: colors.background },
-      }}>
-      <Tabs.Screen name="dashboard" options={{ title: t('tabs.home'), tabBarIcon: tabIcon('home-outline', 'home') }} />
+
+        sceneStyle: {
+          backgroundColor:
+            colors.background,
+        },
+
+      }}
+
+      tabBar={({ state }) => {
+
+        const currentRoute =
+          state.routes[state.index]?.name
+          ?? '';
+
+        return (
+
+          <BottomNavigation
+
+            active={
+              getActiveTab(currentRoute)
+            }
+
+            onSelect={handleNavigation}
+
+          />
+
+        );
+      }}
+
+    >
+
+      {/* HOME REDIRECT */}
+
+      <Tabs.Screen
+        name="dashboard"
+      />
+
+      {/* AI ASSISTANT */}
+
       <Tabs.Screen
         name="chat"
-        options={{ title: t('tabs.assistant'), tabBarIcon: tabIcon('chatbubbles-outline', 'chatbubbles') }}
       />
+
+      {/* FERTILIZER CALCULATOR */}
+
       <Tabs.Screen
         name="fertilizer"
-        options={{ title: t('tabs.fertilizer'), tabBarIcon: tabIcon('calculator-outline', 'calculator') }}
       />
-      <Tabs.Screen name="history" options={{ title: t('tabs.history'), tabBarIcon: tabIcon('time-outline', 'time') }} />
+
+      {/* DETECTION HISTORY */}
+
+      <Tabs.Screen
+        name="history"
+      />
+
+      {/* FARMER PROFILE */}
+
       <Tabs.Screen
         name="profile"
-        options={{ title: t('tabs.profile'), tabBarIcon: tabIcon('person-outline', 'person') }}
       />
+
     </Tabs>
+
   );
 }

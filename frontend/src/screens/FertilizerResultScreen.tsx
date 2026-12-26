@@ -1,169 +1,561 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
 
-import { FertilizerItemCard } from '@/components/farmer/FertilizerItemCard';
-import { AppButton } from '@/components/common/AppButton';
-import { AppText } from '@/components/common/AppText';
-import { StatusMessage } from '@/components/common/StatusMessage';
-import { AppCard } from '@/components/common/AppCard';
-import { AppScreen } from '@/components/common/AppScreen';
-import { AppHeader } from '@/components/common/AppHeader';
-import { useTranslation } from '@/context/LanguageContext';
-import { useSignedInUser } from '@/context/SessionContext';
-import { useAsyncData } from '@/hooks/useAsyncData';
-import { fertilizerApi } from '@/services/fertilizerApi';
-import { isOfflineError } from '@/services/apiError';
-import { colors, radius, spacing } from '@/theme';
-import { isValidRecommendation } from '@/utils/fertilizerCalculator';
-import { formatNumber } from '@/utils/units';
+import {
+  router,
+  useLocalSearchParams,
+} from 'expo-router';
+
+import {
+  StatusBar,
+} from 'expo-status-bar';
+
+import {
+  useCallback,
+  useMemo,
+} from 'react';
+
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import {
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+
+import {
+  FertilizerResultCard,
+} from '@/components/farmer/FertilizerResultCard';
+
+import {
+  useFertilizerCopy,
+} from '@/components/farmer/FertilizerVisuals';
+
+import {
+  appConfig,
+} from '@/constants/config';
+
+import {
+  useTranslation,
+} from '@/context/LanguageContext';
+
+import {
+  useSignedInUser,
+} from '@/context/SessionContext';
+
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
+
+import {
+  useAsyncData,
+} from '@/hooks/useAsyncData';
+
+import {
+  fertilizerApi,
+} from '@/services/fertilizerApi';
+
+import {
+  isOfflineError,
+} from '@/services/apiError';
+
+import {
+  isValidRecommendation,
+} from '@/utils/fertilizerCalculator';
+
+import {
+  formatNumber,
+} from '@/utils/units';
+
+// ==========================================
+// SCREEN
+// ==========================================
 
 export default function FertilizerResultScreen() {
-  const { t, tApiError } = useTranslation();
-  const user = useSignedInUser();
-  const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const loader = useCallback(() => {
-    if (!id) return Promise.reject(new Error('missing id'));
-    return fertilizerApi.getRecommendationById(user.id, id);
-  }, [id, user.id]);
-  const { data, error, isLoading, reload } = useAsyncData(loader);
+  const {
+    t,
+    tApiError,
+  } = useTranslation();
 
-  const header = (action?: Parameters<typeof AppHeader>[0]['action']) => (
-    <AppHeader title={t('fertilizer.resultTitle')} showBack action={action} />
+  const tr = useFertilizerCopy();
+
+  const {
+    colors: C,
+    dark,
+  } = useAppTheme();
+
+  const s = useMemo(
+    () => styles(C),
+    [C],
   );
 
-  if (isLoading) {
-    return (
-      <AppScreen header={header()}>
-        <StatusMessage type="loading" />
-      </AppScreen>
-    );
-  }
+  const user = useSignedInUser();
 
-  if (error || !data) {
-    return (
-      <AppScreen header={header()}>
-        <StatusMessage
-          type={id && isOfflineError(error) ? 'offline' : 'error'}
-          message={id ? tApiError(error) : t('fertilizer.notFound')}
-          onRetry={id ? reload : undefined}
-        />
-      </AppScreen>
-    );
-  }
+  const { id } = useLocalSearchParams<{
+    id?: string;
+  }>();
 
-  if (!isValidRecommendation(data)) {
-    return (
-      <AppScreen header={header()}>
-        <StatusMessage type="error" message={t('fertilizer.invalidResult')} />
-      </AppScreen>
-    );
-  }
+  // ==========================================
+  // LOAD SAVED RECOMMENDATION
+  // ==========================================
 
-  const stageLabel = t(`fertilizer.stages.${data.stage}`);
-  const areaLabel = `${formatNumber(data.area)} ${t(`units.${data.unit}`)}`;
+  const loader = useCallback(() => {
 
-  const share = () => {
-    const lines = [
-      `${t('common.appName')} – ${t('fertilizer.resultTitle')}`,
-      t('fertilizer.forAreaStage', { area: formatNumber(data.area), unit: t(`units.${data.unit}`), stage: stageLabel }),
-      ...data.items.map((i) => `• ${t(`fertilizer.types.${i.type}`)}: ${formatNumber(i.quantityKg, 1)} ${t('units.kg')}`),
-      '',
-      data.isOfficial ? '' : t('fertilizer.demoWarning'),
-    ];
-    Share.share({ message: lines.join('\n') }).catch(() => undefined);
+    if (!id) {
+
+      return Promise.reject(
+        new Error('missing id'),
+      );
+    }
+
+    return fertilizerApi
+      .getRecommendationById(
+        user.id,
+        id,
+      );
+
+  }, [id, user.id]);
+
+  const {
+    data,
+    error,
+    isLoading,
+    reload,
+  } = useAsyncData(loader);
+
+  const valid =
+    !!data &&
+    isValidRecommendation(data);
+
+  // ==========================================
+  // NAVIGATION
+  // ==========================================
+
+  const back = () => {
+
+    if (router.canGoBack()) {
+
+      router.back();
+
+    } else {
+
+      router.replace('/fertilizer');
+
+    }
   };
 
+  // ==========================================
+  // SHARE REPORT
+  // ==========================================
+
+  const share = () => {
+
+    if (!data || !valid) {
+      return;
+    }
+
+    const lines = [
+
+      `${t('common.appName')} – ${t('fertilizer.resultTitle')}`,
+
+      t('fertilizer.forAreaStage', {
+
+        area: formatNumber(data.area),
+
+        unit: t(
+          `units.${data.unit}`,
+        ),
+
+        stage: t(
+          `fertilizer.stages.${data.stage}`,
+        ),
+
+      }),
+
+      ...data.items.map(
+        item =>
+          `• ${t(`fertilizer.types.${item.type}`)}: ${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`,
+      ),
+
+      t('fertilizer.ruleSet', {
+        name: data.ruleSetName,
+      }),
+
+      appConfig.useMockApi ||
+      !data.isOfficial
+
+        ? t('fertilizer.demoWarning')
+
+        : tr([
+            'Confirm with an agricultural officer before application.',
+
+            'පොහොර යෙදීමට පෙර කෘෂිකර්ම නිලධාරියෙකුගෙන් තහවුරු කරගන්න.',
+
+            'உரமிடுவதற்கு முன் விவசாய அதிகாரியிடம் உறுதிப்படுத்தவும்.',
+          ]),
+
+    ];
+
+    Share.share({
+      message: lines.join('\n'),
+    }).catch(() => undefined);
+  };
+
+  // ==========================================
+  // UI
+  // ==========================================
+
   return (
-    <AppScreen
-      edges={['top', 'bottom']}
-      header={header({ icon: 'share-outline', onPress: share, accessibilityLabel: t('common.share') })}>
-      {!data.isOfficial ? <StatusMessage inline type="warning" message={t('fertilizer.demoWarning')} /> : null}
 
-      <AppCard variant="tinted">
-        <View style={styles.cardHeader}>
-          <AppText variant="heading" color={colors.text} align="center">
-            {t('fertilizer.recommendedFor')}
-          </AppText>
-          <AppText variant="caption" color={colors.text} align="center">
-            {t('fertilizer.forAreaStage', {
-              area: formatNumber(data.area),
-              unit: t(`units.${data.unit}`),
-              stage: stageLabel,
-            })}
-          </AppText>
-          {!data.isOfficial ? (
-            <View style={styles.demoBadge}>
-              <Ionicons name="warning" size={14} color={colors.warning} />
-              <AppText variant="small" color={colors.text}>
-                {t('common.demoData')}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
-        <View style={styles.items}>
-          {data.items.map((item) => (
-            <FertilizerItemCard key={item.type} item={item} />
-          ))}
-        </View>
-        <AppText variant="small" color={colors.text} align="center">
-          {areaLabel} · {t('fertilizer.ruleSet', { name: data.ruleSetName })}
-        </AppText>
-      </AppCard>
+    <SafeAreaView
+      style={s.screen}
+      edges={[
+        'top',
+        'bottom',
+        'left',
+        'right',
+      ]}
+    >
 
-      <AppCard>
-        <AppText variant="heading" color={colors.text}>
-          {t('fertilizer.applicationAdvice')}
-        </AppText>
-        {data.advice.map((key) => (
-          <View key={key} style={styles.listItem}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-            <AppText color={colors.text} style={styles.flex}>
-              {t(`fertilizer.advice.${key}`)}
-            </AppText>
-          </View>
-        ))}
-      </AppCard>
-
-      <AppCard>
-        <AppText variant="heading">{t('fertilizer.notesTitle')}</AppText>
-        {data.notes.map((key) => (
-          <View key={key} style={styles.listItem}>
-            <Ionicons name="information-circle-outline" size={20} color={colors.warning} />
-            <AppText color={colors.textSecondary} style={styles.flex}>
-              {t(`fertilizer.notes.${key}`)}
-            </AppText>
-          </View>
-        ))}
-      </AppCard>
-
-      <AppButton
-        title={t('fertilizer.newCalculation')}
-        icon="refresh"
-        variant="outline"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/fertilizer'))}
+      <StatusBar
+        style={dark ? 'light' : 'dark'}
       />
-    </AppScreen>
+
+      {/* HEADER */}
+
+      <View style={s.header}>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr([
+            'Back',
+            'ආපසු',
+            'பின்',
+          ])}
+          onPress={back}
+          style={s.iconButton}
+        >
+
+          <Ionicons
+            name="arrow-back"
+            color={C.primary}
+            size={23}
+          />
+
+        </Pressable>
+
+        <Text style={s.title}>
+          {t('fertilizer.resultTitle')}
+        </Text>
+
+        {valid && (
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              t('common.share')
+            }
+            onPress={share}
+            style={s.iconButton}
+          >
+
+            <Ionicons
+              name="share-outline"
+              color={C.primary}
+              size={22}
+            />
+
+          </Pressable>
+
+        )}
+
+      </View>
+
+      <ScrollView
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+      >
+
+        {/* LOADING */}
+
+        {isLoading ? (
+
+          <View style={s.card}>
+
+            <ActivityIndicator
+              color={C.primary}
+              size="large"
+            />
+
+            <Text style={s.body}>
+
+              {tr([
+                'Loading your saved result…',
+
+                'සුරැකි ප්‍රතිඵලය ලබා ගනිමින්…',
+
+                'சேமித்த முடிவை ஏற்றுகிறது…',
+              ])}
+
+            </Text>
+
+          </View>
+
+        ) : error || !data || !valid ? (
+
+          /* ERROR STATE */
+
+          <View style={s.card}>
+
+            <Ionicons
+              name={
+                isOfflineError(error)
+                  ? 'cloud-offline-outline'
+                  : 'alert-circle-outline'
+              }
+              size={28}
+              color={C.warning}
+            />
+
+            <Text style={s.body}>
+
+              {id
+                ? error
+                  ? tApiError(error)
+                  : data
+                    ? t('fertilizer.invalidResult')
+                    : t('fertilizer.notFound')
+                : t('fertilizer.notFound')}
+
+            </Text>
+
+            {!!id && (
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => reload()}
+                style={s.button}
+              >
+
+                <Text style={s.buttonText}>
+
+                  {tr([
+                    'Retry',
+                    'නැවත උත්සාහ කරන්න',
+                    'மீண்டும் முயற்சி',
+                  ])}
+
+                </Text>
+
+              </Pressable>
+
+            )}
+
+          </View>
+
+        ) : (
+
+          <>
+
+            {/* RECOMMENDATION */}
+
+            <FertilizerResultCard
+              result={data}
+            />
+
+            {/* APPLICATION ADVICE */}
+
+            <View style={s.card}>
+
+              <Text style={s.heading}>
+                {t('fertilizer.applicationAdvice')}
+              </Text>
+
+              {data.advice.map(key => (
+
+                <View
+                  key={key}
+                  style={s.row}
+                >
+
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={22}
+                    color={C.success}
+                  />
+
+                  <Text style={s.body}>
+                    {t(`fertilizer.advice.${key}`)}
+                  </Text>
+
+                </View>
+
+              ))}
+
+            </View>
+
+            {/* PRECAUTIONS */}
+
+            <View style={s.card}>
+
+              <Text style={s.heading}>
+                {t('fertilizer.notesTitle')}
+              </Text>
+
+              {data.notes.map(key => (
+
+                <View
+                  key={key}
+                  style={s.row}
+                >
+
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={22}
+                    color={C.warning}
+                  />
+
+                  <Text style={s.body}>
+                    {t(`fertilizer.notes.${key}`)}
+                  </Text>
+
+                </View>
+
+              ))}
+
+            </View>
+
+            {/* RETURN TO CALCULATOR */}
+
+            <Pressable
+              onPress={back}
+              accessibilityRole="button"
+              style={s.button}
+            >
+
+              <Ionicons
+                name="refresh-outline"
+                size={20}
+                color={C.onHeader}
+              />
+
+              <Text style={s.buttonText}>
+
+                {tr([
+                  'Back to calculator',
+                  'ගණකය වෙත ආපසු',
+                  'கணிப்பானுக்குத் திரும்பு',
+                ])}
+
+              </Text>
+
+            </Pressable>
+
+          </>
+
+        )}
+
+      </ScrollView>
+
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  cardHeader: { alignItems: 'center', gap: spacing.xs },
-  demoBadge: {
-    marginTop: spacing.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.warning,
-    backgroundColor: colors.surface,
-  },
-  items: { gap: spacing.sm },
-  listItem: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  flex: { flex: 1 },
-});
+// ==========================================
+// GLOBAL THEME STYLES
+// ==========================================
+
+const styles = (C: ThemeColors) =>
+  StyleSheet.create({
+
+    screen: {
+      flex: 1,
+      backgroundColor: C.background,
+    },
+
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 14,
+      gap: 10,
+      borderBottomWidth: 1,
+      borderColor: C.border,
+    },
+
+    iconButton: {
+      width: 44,
+      height: 44,
+      borderRadius: 13,
+      backgroundColor: C.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    title: {
+      flex: 1,
+      fontSize: 21,
+      fontWeight: '800',
+      color: C.text,
+    },
+
+    content: {
+      padding: 14,
+      gap: 14,
+      paddingBottom: 30,
+    },
+
+    card: {
+      backgroundColor: C.surface,
+      borderColor: C.border,
+      borderWidth: 1,
+      borderRadius: 18,
+      padding: 16,
+      gap: 13,
+    },
+
+    heading: {
+      color: C.text,
+      fontSize: 18,
+      fontWeight: '800',
+    },
+
+    row: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+    },
+
+    body: {
+      flexShrink: 1,
+      color: C.textSecondary,
+      fontSize: 14,
+      lineHeight: 22,
+    },
+
+    button: {
+      backgroundColor: C.header,
+      borderRadius: 14,
+      minHeight: 52,
+      padding: 13,
+      flexDirection: 'row',
+      gap: 9,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    buttonText: {
+      color: C.onHeader,
+      fontWeight: '700',
+      fontSize: 14,
+      flexShrink: 1,
+      textAlign: 'center',
+    },
+
+  });

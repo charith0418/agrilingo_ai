@@ -1,63 +1,165 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  memo,
+  useMemo,
+} from 'react';
 
-import { AppText } from '@/components/common/AppText';
-import { useTranslation } from '@/context/LanguageContext';
-import { colors, radius, spacing } from '@/theme';
-import type { FertilizerItem } from '@/types';
-import { formatNumber } from '@/utils/units';
+import {
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-interface FertilizerItemCardProps {
-  item: FertilizerItem;
-}
+import {
+  useTranslation,
+} from '@/context/LanguageContext';
 
-const ICON_BOX_SIZE = 40;
-const BAG_SIZE_KG = 50;
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
 
-export const FertilizerItemCard = memo(function FertilizerItemCard({ item }: FertilizerItemCardProps) {
-  const { t } = useTranslation();
-  const name = t(`fertilizer.types.${item.type}`);
-  const quantity = `${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`;
+import type {
+  FertilizerItem,
+} from '@/types';
 
-  const bags = t('fertilizer.bags', { bags: formatNumber(item.quantityKg / BAG_SIZE_KG, 1) });
+import {
+  formatNumber,
+} from '@/utils/units';
 
-  return (
-    <View style={styles.row} accessible accessibilityLabel={`${name}: ${quantity}`}>
-      <View style={styles.icon}>
-        <Ionicons name={item.type === 'organic' ? 'leaf' : 'bag'} size={20} color={colors.secondary} />
+import {
+  FERTILIZER_ART,
+  FertilizerGlyph,
+} from './FertilizerVisuals';
+
+// ==========================================
+// COMPONENT
+// ==========================================
+
+export const FertilizerItemCard = memo(
+
+  function FertilizerItemCard({
+    item,
+  }: {
+    item: FertilizerItem;
+  }) {
+
+    const { t } = useTranslation();
+
+    const {
+      colors: C,
+    } = useAppTheme();
+
+    const s = useMemo(
+      () => styles(C),
+      [C],
+    );
+
+    const name = t(
+      `fertilizer.types.${item.type}`,
+    );
+
+    const quantity =
+      `${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`;
+
+    return (
+
+      <View
+        style={s.row}
+        accessible
+        accessibilityLabel={
+          `${name}: ${quantity}`
+        }
+      >
+
+        {/* FERTILIZER GRAPHIC */}
+
+        <FertilizerGlyph
+          appearance={
+            FERTILIZER_ART[item.type]
+          }
+          size={50}
+        />
+
+        {/* FERTILIZER DETAILS */}
+
+        <View style={s.name}>
+
+          <Text style={s.title}>
+            {name}
+          </Text>
+
+          {item.type !== 'organic' && (
+
+            <Text style={s.caption}>
+
+              {t('fertilizer.bags', {
+                bags: formatNumber(
+                  item.quantityKg / 50,
+                  1,
+                ),
+              })}
+
+            </Text>
+          )}
+
+        </View>
+
+        {/* CALCULATED QUANTITY */}
+
+        <Text style={s.quantity}>
+          {quantity}
+        </Text>
+
       </View>
-      <View style={styles.name}>
-        <AppText variant="bodyStrong">{name}</AppText>
-        {item.type === 'organic' ? null : (
-          <AppText variant="caption" color={colors.textSecondary}>
-            {bags}
-          </AppText>
-        )}
-      </View>
-      <AppText variant="heading" color={colors.primary}>
-        {quantity}
-      </AppText>
-    </View>
-  );
-});
+    );
+  },
+);
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  icon: {
-    width: ICON_BOX_SIZE,
-    height: ICON_BOX_SIZE,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  name: { flex: 1 },
-});
+// ==========================================
+// STYLES
+// ==========================================
+
+const styles = (C: ThemeColors) =>
+  StyleSheet.create({
+
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 11,
+
+      backgroundColor: C.surface,
+
+      borderColor: C.border,
+      borderWidth: 1,
+      borderRadius: 15,
+
+      padding: 12,
+    },
+
+    name: {
+      flex: 1,
+      minWidth: 75,
+      gap: 4,
+    },
+
+    title: {
+      color: C.text,
+      fontSize: 15,
+      fontWeight: '700',
+    },
+
+    caption: {
+      color: C.textSecondary,
+      fontSize: 12,
+      lineHeight: 18,
+    },
+
+    quantity: {
+      color: C.primary,
+      fontSize: 20,
+      fontWeight: '800',
+      flexShrink: 1,
+    },
+
+  });

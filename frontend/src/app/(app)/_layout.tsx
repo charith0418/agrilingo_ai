@@ -1,15 +1,61 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/theme';
+import {
+  useAppTheme,
+} from '@/context/ThemeContext';
 
 export default function AppLayout() {
+
+  const { colors } = useAppTheme();
+
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="fertilizer-result" />
-      <Stack.Screen name="reports/index" />
-      <Stack.Screen name="reports/[id]" />
-      <Stack.Screen name="edit-profile" />
+
+    <Stack
+
+      screenOptions={{
+
+        headerShown: false,
+
+        animation: 'fade',
+
+        contentStyle: {
+          backgroundColor:
+            colors.background,
+        },
+
+      }}
+    >
+
+      {/* FARMER SERVICES */}
+
+      <Stack.Screen
+        name="(tabs)"
+      />
+
+      {/* FERTILIZER DETAILS */}
+
+      <Stack.Screen
+        name="fertilizer-result"
+      />
+
+      {/* FARMER REPORTS */}
+
+      <Stack.Screen
+        name="reports/index"
+      />
+
+      {/* REPORT DETAILS */}
+
+      <Stack.Screen
+        name="reports/[id]"
+      />
+
+      {/* EDIT FARMER PROFILE */}
+
+      <Stack.Screen
+        name="edit-profile"
+      />
+
     </Stack>
   );
 }
