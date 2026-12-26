@@ -4,6 +4,8 @@ import {
   useState,
 } from 'react';
 
+import { usePathname } from 'expo-router';
+
 import {
   AccessibilityInfo,
   Animated,
@@ -33,7 +35,7 @@ const SANTA = require(
 // ==========================================
 
 // true = Test mode.
-// false = Every three minutes.
+// false = Use the configured interval (60 seconds).
 
 const PREVIEW_MODE = false;
 
@@ -101,7 +103,15 @@ const FLIGHT_PATHS = [
 // MAIN COMPONENT
 // ==========================================
 
+// Allow the decorative overlay only on known top-level navigation screens.
+// All assessment, authentication, report, and booking routes are excluded.
+const FLIGHT_ROUTES = new Set(['/', '/dashboard', '/government-services']);
+
 export default function SantaFlight() {
+  const pathname = usePathname();
+  const normalizedPath = pathname.replace(/\/+$/, '') || (pathname === '/' ? '/' : '');
+  const allowFlight = FLIGHT_ROUTES.has(normalizedPath);
+
 
   const {
     width,
@@ -230,6 +240,7 @@ export default function SantaFlight() {
     );
 
     if (
+      !allowFlight ||
       reduceMotion !== false ||
       (!PREVIEW_MODE && !christmasSeason)
     ) {
@@ -509,6 +520,8 @@ export default function SantaFlight() {
 
     christmasSeason,
 
+    allowFlight,
+
   ]);
 
   // ========================================
@@ -568,7 +581,8 @@ export default function SantaFlight() {
   // ========================================
 
   if (
-    reduceMotion !== false ||
+    !allowFlight ||
+      reduceMotion !== false ||
     (!PREVIEW_MODE && !christmasSeason)
   ) {
 
