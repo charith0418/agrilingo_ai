@@ -9,6 +9,8 @@ function readNumber(value: string | undefined, fallback: number): number {
 }
 
 export const appConfig = {
+  detectionApiBaseUrl: process.env.EXPO_PUBLIC_DETECTION_API_BASE_URL ?? '',
+  detectionTimeoutMs: readNumber(process.env.EXPO_PUBLIC_DETECTION_TIMEOUT_MS, 180000) || 180000,
   useMockApi: readBoolean(process.env.EXPO_PUBLIC_USE_MOCK_API, true),
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:3000/api/v1',
   requestTimeoutMs: readNumber(process.env.EXPO_PUBLIC_API_TIMEOUT_MS, 15000),
@@ -17,6 +19,8 @@ export const appConfig = {
 } as const;
 
 export const API_ENDPOINTS = {
+  detectionAssess: '/api/detection/assess',
+  diseaseRecommendation: '/api/recommendations/disease',
   login: '/auth/login',
   register: '/auth/register',
   logout: '/auth/logout',

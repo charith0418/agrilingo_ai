@@ -4,6 +4,7 @@
 } from 'react';
 
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -11,7 +12,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 
 import {
@@ -27,24 +27,16 @@ import {
 
 import { StatusBar } from 'expo-status-bar';
 
-import AsyncStorage from
-  '@react-native-async-storage/async-storage';
-
 import {
   useTranslation,
 } from '@/context/LanguageContext';
+import { useAppTheme } from '@/context/ThemeContext';
+import { useSession } from '@/context/SessionContext';
+import { getDetectionResult, getDiseaseGuidance, type DiseaseGuidance } from '@/services/detectionApi';
 
 // ========================================
 // THEME CONFIGURATION
 // ========================================
-
-const THEME_KEY =
-  'agrilingo:settings:dashboard-theme';
-
-type ThemeMode =
-  | 'system'
-  | 'light'
-  | 'dark';
 
 const LIGHT = {
   background: '#F5F8F2',
@@ -81,37 +73,18 @@ const DARK: typeof LIGHT = {
 const COPY = {
   en: {
     title: 'Analysis Result',
-    demo: 'Preview mode — no AI model connected.',
     uploaded: 'Uploaded leaf',
-    sample: 'Sample condition',
-    disease: 'Rice Blast',
-    severity: 'Example leaf severity',
-    severityNote:
-      'Illustrative value only. Your leaf has not been analyzed.',
     information: 'Disease & Care Information',
     symptoms: 'Symptoms',
-    symptomsBody:
-      'Diamond-shaped lesions with pale centers and brown edges may appear on leaves.',
     causes: 'Causes',
-    causesBody:
-      'Rice blast is caused by a fungus. Humidity and extended leaf wetness may encourage its spread.',
     management: 'Care & Recommendations',
-    managementBody:
-      'Monitor affected plants and obtain guidance from an agricultural officer before treatment.',
     prevention: 'Prevention',
-    preventionBody:
-      'Use healthy seed, suitable resistant varieties and locally recommended crop management practices.',
     expert: 'Need expert guidance?',
-    expertBody:
-      'Get support from an agricultural expert.',
+    expertBody: 'Open the volunteer consultation preview. Live volunteer messaging is not connected yet.',
     consult: 'Consult Volunteer',
     scan: 'Scan Another Leaf',
     save: 'Save Report',
     unavailable: 'Not available yet',
-    saveNotice:
-      'Live assessment and report saving are not connected yet.',
-    consultNotice:
-      'Volunteer consultation is not connected yet.',
     back: 'Go back',
     theme: 'Change theme',
     noImage: 'No leaf photo selected',
@@ -119,37 +92,18 @@ const COPY = {
 
   si: {
     title: 'විශ්ලේෂණ ප්‍රතිඵල',
-    demo: 'ආදර්ශ ප්‍රතිඵලයකි — AI පද්ධතිය තවම සම්බන්ධ කර නැත.',
     uploaded: 'උඩුගත කළ වී පත්‍රය',
-    sample: 'ආදර්ශ රෝග තත්ත්වය',
-    disease: 'වී පිපිරුම් රෝගය',
-    severity: 'ආදර්ශ රෝග තීව්‍රතාව',
-    severityNote:
-      'මෙය උදාහරණයක් පමණි. ඔබගේ පත්‍රය විශ්ලේෂණය කර නැත.',
     information: 'රෝග තොරතුරු සහ උපදෙස්',
     symptoms: 'රෝග ලක්ෂණ',
-    symptomsBody:
-      'පත්‍රවල ලා පැහැති මධ්‍යයක් සහ දුඹුරු දාර සහිත ලප ඇති විය හැක.',
     causes: 'රෝගයට හේතු',
-    causesBody:
-      'මෙය දිලීර රෝගයකි. අධික ආර්ද්‍රතාව රෝගය පැතිරීමට බලපෑ හැක.',
     management: 'රැකවරණය හා නිර්දේශ',
-    managementBody:
-      'වගාව නිරීක්ෂණය කර ප්‍රතිකාර කිරීමට පෙර කෘෂිකර්ම නිලධාරියෙකුගේ උපදෙස් ලබාගන්න.',
     prevention: 'රෝග වැළැක්වීම',
-    preventionBody:
-      'සෞඛ්‍ය සම්පන්න බීජ සහ සුදුසු රෝග ප්‍රතිරෝධී ප්‍රභේද භාවිත කරන්න.',
     expert: 'විශේෂඥ උපදෙස් අවශ්‍යද?',
-    expertBody:
-      'කෘෂිකාර්මික විශේෂඥ සහාය ලබාගන්න.',
+    expertBody: 'උපදේශන සේවාවේ පෙරදසුන විවෘත කරන්න. සජීවී පණිවිඩ සේවාව තවම සම්බන්ධ නැත.',
     consult: 'උපදේශනය ලබාගන්න',
     scan: 'තවත් පත්‍රයක් පරීක්ෂා කරන්න',
     save: 'වාර්තාව සුරකින්න',
     unavailable: 'තවම ලබාගත නොහැක',
-    saveNotice:
-      'වාර්තා සුරැකීමේ සේවාව තවම සම්බන්ධ කර නැත.',
-    consultNotice:
-      'උපදේශන සේවාව තවම සම්බන්ධ කර නැත.',
     back: 'ආපසු',
     theme: 'තේමාව වෙනස් කරන්න',
     noImage: 'පත්‍ර ඡායාරූපයක් තෝරා නැත',
@@ -157,40 +111,78 @@ const COPY = {
 
   ta: {
     title: 'பகுப்பாய்வு முடிவு',
-    demo: 'மாதிரி முடிவு — AI மாதிரி இணைக்கப்படவில்லை.',
     uploaded: 'பதிவேற்றிய நெல் இலை',
-    sample: 'மாதிரி நோய்',
-    disease: 'நெல் குலைநோய்',
-    severity: 'மாதிரி நோய் தீவிரம்',
-    severityNote:
-      'இது ஓர் உதாரணம் மட்டுமே. உங்கள் இலை பகுப்பாய்வு செய்யப்படவில்லை.',
     information: 'நோய் தகவல் மற்றும் பராமரிப்பு',
     symptoms: 'அறிகுறிகள்',
-    symptomsBody:
-      'இலைகளில் பழுப்பு நிற விளிம்புகளுடன் வெளிர் நிறப் புள்ளிகள் தோன்றலாம்.',
     causes: 'காரணங்கள்',
-    causesBody:
-      'இது பூஞ்சையால் ஏற்படும் நோய். அதிக ஈரப்பதம் நோய் பரவலை அதிகரிக்கலாம்.',
     management: 'பராமரிப்பு மற்றும் பரிந்துரைகள்',
-    managementBody:
-      'பயிரை கண்காணித்து சிகிச்சைக்கு முன் விவசாய அதிகாரியின் ஆலோசனையைப் பெறுங்கள்.',
     prevention: 'தடுப்பு முறைகள்',
-    preventionBody:
-      'ஆரோக்கியமான விதைகள் மற்றும் பொருத்தமான நோய் எதிர்ப்பு வகைகளைப் பயன்படுத்துங்கள்.',
     expert: 'நிபுணர் உதவி தேவையா?',
-    expertBody:
-      'விவசாய நிபுணரின் உதவியைப் பெறுங்கள்.',
+    expertBody: 'தன்னார்வலர் ஆலோசனை முன்னோட்டத்தைத் திறக்கவும். நேரடி செய்திச் சேவை இன்னும் இணைக்கப்படவில்லை.',
     consult: 'ஆலோசனை பெறுங்கள்',
     scan: 'மற்றொரு இலையை ஸ்கேன் செய்க',
     save: 'அறிக்கையை சேமி',
     unavailable: 'இன்னும் கிடைக்கவில்லை',
-    saveNotice:
-      'அறிக்கை சேமிப்பு சேவை இன்னும் இணைக்கப்படவில்லை.',
-    consultNotice:
-      'ஆலோசனை சேவை இன்னும் இணைக்கப்படவில்லை.',
     back: 'பின்செல்',
     theme: 'தீமை மாற்றவும்',
     noImage: 'இலைப் படம் தேர்வு செய்யப்படவில்லை',
+  },
+};
+
+const LIVE_COPY = {
+  en: {
+    preliminary: 'Preliminary AI result. Not a confirmed diagnosis.',
+    condition: 'Possible condition',
+    severity: 'Estimated discoloration',
+    severityNote: 'Experimental image-color estimate, not validated disease severity. Field-wide spread has not been assessed.',
+    partial: 'Disease prediction received. Leaf assessment incomplete.',
+    unknown: 'Unavailable',
+    noResult: 'No active result. Scan a leaf to begin.',
+    inconclusive: 'Inconclusive — further review needed',
+    review: 'Seek expert review before treatment.',
+    notProvided: 'No guidance available for this item.',
+    loading: 'Getting disease guidance…',
+    guidanceFailed: 'Unable to load guidance. The prediction is still shown.',
+    retry: 'Try again',
+    signIn: 'Sign in',
+    signInNote: 'Sign in is required to save a report. Report saving is not connected yet.',
+    saveUnavailable: 'Report storage is not connected yet. No report has been saved.',
+  },
+  si: {
+    preliminary: 'මූලික AI ප්‍රතිඵලයකි. තහවුරු කළ රෝග නිර්ණයක් නොවේ.',
+    condition: 'විය හැකි තත්ත්වය',
+    severity: 'ඇස්තමේන්තුගත වර්ණ වෙනස',
+    severityNote: 'මෙය පර්යේෂණාත්මක වර්ණ ඇස්තමේන්තුවකි. තහවුරු කළ රෝග තීව්‍රතාවක් හෝ මුළු කුඹුරේ පැතිරීමක් නොවේ.',
+    partial: 'රෝග අනාවැකිය ලැබුණි. පත්‍ර ඇගයීම අසම්පූර්ණයි.',
+    unknown: 'නොදනී',
+    noResult: 'සක්‍රිය ප්‍රතිඵලයක් නැත. පත්‍රයක් පරීක්ෂා කරන්න.',
+    inconclusive: 'තහවුරු කළ නොහැක — වැඩිදුර පරීක්ෂාව අවශ්‍යයි',
+    review: 'ප්‍රතිකාරයට පෙර විශේෂඥ උපදෙස් ලබාගන්න.',
+    notProvided: 'මෙම කරුණට උපදෙස් ලබාගත නොහැක.',
+    loading: 'රෝග උපදෙස් ලබාගනිමින්…',
+    guidanceFailed: 'උපදෙස් ලබාගත නොහැක. අනාවැකිය තවම පෙන්වයි.',
+    retry: 'නැවත උත්සාහ කරන්න',
+    signIn: 'පිවිසෙන්න',
+    signInNote: 'වාර්තාව සුරැකීමට පිවිසීම අවශ්‍යයි. සුරැකීමේ සේවාව තවම සම්බන්ධ නැත.',
+    saveUnavailable: 'වාර්තා සුරැකීම තවම සම්බන්ධ නැත. වාර්තාවක් සුරැකී නැත.',
+  },
+  ta: {
+    preliminary: 'ஆரம்ப AI முடிவு. உறுதிப்படுத்தப்பட்ட நோயறிதல் அல்ல.',
+    condition: 'சாத்தியமான நிலை',
+    severity: 'மதிப்பிடப்பட்ட நிறமாற்றம்',
+    severityNote: 'இது பரிசோதனை நிற மதிப்பீடு. உறுதிப்படுத்தப்பட்ட நோய் தீவிரம் அல்ல; வயல் முழுவதும் பரவல் மதிப்பிடப்படவில்லை.',
+    partial: 'நோய் கணிப்பு கிடைத்தது. இலை மதிப்பீடு முழுமையடையவில்லை.',
+    unknown: 'கிடைக்கவில்லை',
+    noResult: 'செயலில் உள்ள முடிவு இல்லை. இலையை ஸ்கேன் செய்யவும்.',
+    inconclusive: 'உறுதிப்படுத்த முடியவில்லை — மேலதிக ஆய்வு தேவை',
+    review: 'சிகிச்சைக்கு முன் நிபுணர் ஆலோசனை பெறுங்கள்.',
+    notProvided: 'இந்த விடயத்திற்கான வழிகாட்டல் கிடைக்கவில்லை.',
+    loading: 'நோய் வழிகாட்டலைப் பெறுகிறது…',
+    guidanceFailed: 'வழிகாட்டலைப் பெற முடியவில்லை. கணிப்பு இன்னும் காட்டப்படுகிறது.',
+    retry: 'மீண்டும் முயற்சி',
+    signIn: 'உள்நுழைக',
+    signInNote: 'அறிக்கையை சேமிக்க உள்நுழைய வேண்டும். சேமிப்பு இன்னும் இணைக்கப்படவில்லை.',
+    saveUnavailable: 'அறிக்கை சேமிப்பு இன்னும் இணைக்கப்படவில்லை. அறிக்கை சேமிக்கப்படவில்லை.',
   },
 };
 
@@ -208,27 +200,19 @@ type IconName =
 // ========================================
 
 export default function DiseaseResultScreen() {
-  const { imageUri } =
-    useLocalSearchParams<{
-      imageUri?: string;
-    }>();
+  const { resultId } = useLocalSearchParams<{ resultId?: string }>();
+  const result = getDetectionResult(resultId);
+  const imageUri = result?.imageUri;
+  const { status: sessionStatus } = useSession();
 
   const router = useRouter();
 
   const { language } = useTranslation();
 
-  const systemTheme = useColorScheme();
-
-  const [themeMode, setThemeMode] =
-    useState<ThemeMode>('system');
+  const { dark, toggleTheme } = useAppTheme();
 
   const [expanded, setExpanded] =
     useState<SectionKey | null>('symptoms');
-
-  const dark =
-    themeMode === 'system'
-      ? systemTheme === 'dark'
-      : themeMode === 'dark';
 
   const C = dark ? DARK : LIGHT;
 
@@ -237,42 +221,41 @@ export default function DiseaseResultScreen() {
   const copy =
     COPY[language] ?? COPY.en;
 
-  // Sample result for UI development.
-  // Replace with actual backend data later.
-
-  const sampleSeverity = 24.5;
-
-  // Restore saved theme if available.
+  const labels = LIVE_COPY[language] ?? LIVE_COPY.en;
+  const disease = result?.disease;
+  const inconclusive = result?.inconclusive ?? false;
+  const severity = result?.severityPercent ?? null;
+  const guidanceKey = disease && !inconclusive ? disease + ':' + language : '';
+  const [retry, setRetry] = useState(0);
+  const [guidanceState, setGuidanceState] = useState<{
+    key: string;
+    data?: DiseaseGuidance;
+    failed?: boolean;
+  }>({ key: '' });
 
   useEffect(() => {
-    let active = true;
-
-    AsyncStorage
-      .getItem(THEME_KEY)
-      .then(value => {
-        if (
-          active &&
-          (
-            value === 'dark' ||
-            value === 'light' ||
-            value === 'system'
-          )
-        ) {
-          setThemeMode(value);
-        }
+    if (!disease || inconclusive) return;
+    const controller = new AbortController();
+    setGuidanceState({ key: guidanceKey });
+    getDiseaseGuidance(disease, language, controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) setGuidanceState({ key: guidanceKey, data });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setGuidanceState({ key: guidanceKey, failed: true });
+      });
+    return () => controller.abort();
+  }, [disease, inconclusive, guidanceKey, language, retry]);
 
-    return () => {
-      active = false;
-    };
-  }, []);
+  const guidance = guidanceState.key === guidanceKey ? guidanceState.data : undefined;
+  const guidanceFailed = guidanceState.key === guidanceKey && guidanceState.failed;
 
-  const toggleTheme = () => {
-    setThemeMode(
-      dark ? 'light' : 'dark'
-    );
-  };
+  const diseaseTitle = inconclusive ? labels.inconclusive
+    : guidance?.status === 'available' && guidance.name ? guidance.name
+    : disease || labels.noResult;
+
+  const sectionText = (items: string[]): string =>
+    items.length ? items.map(item => '• ' + item).join('\n\n') : labels.notProvided;
 
   const sections: {
     key: SectionKey;
@@ -283,25 +266,25 @@ export default function DiseaseResultScreen() {
     {
       key: 'symptoms',
       title: copy.symptoms,
-      description: copy.symptomsBody,
+      description: sectionText(guidance?.symptoms ?? []),
       icon: 'leaf-outline',
     },
     {
       key: 'causes',
       title: copy.causes,
-      description: copy.causesBody,
+      description: guidance?.cause || labels.notProvided,
       icon: 'flask-outline',
     },
     {
       key: 'management',
       title: copy.management,
-      description: copy.managementBody,
+      description: sectionText(guidance?.management ?? []),
       icon: 'book-outline',
     },
     {
       key: 'prevention',
       title: copy.prevention,
-      description: copy.preventionBody,
+      description: sectionText(guidance?.prevention ?? []),
       icon: 'shield-checkmark-outline',
     },
   ];
@@ -360,7 +343,7 @@ export default function DiseaseResultScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.content}
       >
-        {/* DEMO STATUS */}
+        {/* ASSESSMENT STATUS */}
 
         <View style={s.demoNotice}>
           <Ionicons
@@ -370,7 +353,7 @@ export default function DiseaseResultScreen() {
           />
 
           <Text style={s.demoText}>
-            {copy.demo}
+            {result ? labels.preliminary : labels.noResult}
           </Text>
         </View>
 
@@ -414,9 +397,9 @@ export default function DiseaseResultScreen() {
           )}
         </View>
 
-        {/* SAMPLE DISEASE RESULT */}
+        {/* REAL DISEASE RESULT */}
 
-        <View style={s.card}>
+        {result && <View style={s.card}>
           <View style={s.diseaseRow}>
             <View style={s.diseaseIcon}>
               <Ionicons
@@ -428,22 +411,22 @@ export default function DiseaseResultScreen() {
 
             <View style={s.flex}>
               <Text style={s.mutedText}>
-                {copy.sample}
+                {labels.condition}
               </Text>
 
               <Text style={s.diseaseName}>
-                {copy.disease}
+                {diseaseTitle}
               </Text>
 
-              <Text style={s.scientificName}>
-                Magnaporthe oryzae
-              </Text>
+              {result?.status === 'partial' && (
+                <Text style={s.scientificName}>{labels.partial}</Text>
+              )}
             </View>
           </View>
 
           <View style={s.divider} />
 
-          {/* SAMPLE SEVERITY */}
+          {/* EXPERIMENTAL COLOR ESTIMATE */}
 
           <View style={s.severityHeader}>
             <View style={s.severityLabel}>
@@ -454,22 +437,23 @@ export default function DiseaseResultScreen() {
               />
 
               <Text style={s.severityTitle}>
-                {copy.severity}
+                {labels.severity}
               </Text>
             </View>
 
             <Text style={s.severityValue}>
-              {sampleSeverity}%
+              {severity !== null ? severity.toFixed(1) + '%' : labels.unknown}
             </Text>
           </View>
 
+          {severity !== null && (
           <View
             accessibilityRole="progressbar"
-            accessibilityLabel={copy.severity}
+            accessibilityLabel={labels.severity}
             accessibilityValue={{
               min: 0,
               max: 100,
-              now: sampleSeverity,
+              now: severity,
             }}
             style={s.progressTrack}
           >
@@ -477,16 +461,19 @@ export default function DiseaseResultScreen() {
               style={[
                 s.progressFill,
                 {
-                  width: `${sampleSeverity}%`,
+                  width: `${severity}%` as `${number}%`,
                 },
               ]}
             />
           </View>
 
+          )}
           <Text style={s.severityNote}>
-            {copy.severityNote}
+            {labels.severityNote}
           </Text>
         </View>
+
+        }
 
         {/* DISEASE INFORMATION */}
 
@@ -502,6 +489,23 @@ export default function DiseaseResultScreen() {
           </Text>
         </View>
 
+        {!result || inconclusive ? (
+          <Text style={s.mutedText}>{labels.review}</Text>
+        ) : guidanceFailed ? (
+          <View style={s.card}>
+            <Text style={s.mutedText}>{labels.guidanceFailed}</Text>
+            <Pressable accessibilityRole="button" style={s.consultButton} onPress={() => setRetry(n => n + 1)}>
+              <Text style={s.consultText}>{labels.retry}</Text>
+            </Pressable>
+          </View>
+        ) : !guidance ? (
+          <View style={s.card}>
+            <ActivityIndicator color={C.primary} />
+            <Text style={s.mutedText}>{labels.loading}</Text>
+          </View>
+        ) : guidance.status === 'not_available' ? (
+          <Text style={s.mutedText}>{guidance.message || labels.notProvided}</Text>
+        ) : (
         <View style={s.sectionList}>
           {sections.map(section => {
             const isExpanded =
@@ -559,6 +563,10 @@ export default function DiseaseResultScreen() {
           })}
         </View>
 
+        )}
+        {guidance?.disclaimer ? <Text style={s.severityNote}>{guidance.disclaimer}</Text> : null}
+        {guidance?.expertGuidance ? <Text style={s.severityNote}>{guidance.expertGuidance}</Text> : null}
+
         {/* VOLUNTEER GUIDANCE */}
 
         <View style={s.expertCard}>
@@ -585,12 +593,7 @@ export default function DiseaseResultScreen() {
           <Pressable
             accessibilityRole="button"
             style={s.consultButton}
-            onPress={() =>
-              Alert.alert(
-                copy.unavailable,
-                copy.consultNotice
-              )
-            }
+            onPress={() => router.push('/volunteer-consultation')}
           >
             <Text style={s.consultText}>
               {copy.consult}
@@ -610,12 +613,18 @@ export default function DiseaseResultScreen() {
       <View style={s.bottomActions}>
         <Pressable
           accessibilityRole="button"
-          onPress={() =>
-            Alert.alert(
-              copy.unavailable,
-              copy.saveNotice
-            )
-          }
+          disabled={!result || sessionStatus === 'loading'}
+          accessibilityState={{ disabled: !result || sessionStatus === 'loading' }}
+          onPress={() => {
+            if (sessionStatus !== 'signedIn') {
+              Alert.alert(labels.signIn, labels.signInNote, [
+                { text: copy.back, style: 'cancel' },
+                { text: labels.signIn, onPress: () => router.push('/login') },
+              ]);
+              return;
+            }
+            Alert.alert(copy.unavailable, labels.saveUnavailable);
+          }}
           style={s.saveButton}
         >
           <Ionicons

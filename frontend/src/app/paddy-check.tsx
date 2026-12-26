@@ -17,7 +17,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 
 import {
@@ -30,9 +29,6 @@ import Ionicons from
 import * as ImagePicker from
   'expo-image-picker';
 
-import AsyncStorage from
-  '@react-native-async-storage/async-storage';
-
 import { useRouter } from 'expo-router';
 
 import { StatusBar } from 'expo-status-bar';
@@ -40,18 +36,12 @@ import { StatusBar } from 'expo-status-bar';
 import {
   useTranslation,
 } from '@/context/LanguageContext';
+import { useAppTheme } from '@/context/ThemeContext';
+import { assessLeaf, DetectionError, storeDetectionResult, type LeafPhoto } from '@/services/detectionApi';
 
 // ========================================
 // THEME
 // ========================================
-
-const THEME_KEY =
-  'agrilingo:settings:dashboard-theme';
-
-type ThemeMode =
-  | 'system'
-  | 'light'
-  | 'dark';
 
 const LIGHT = {
   background: '#F5F8F2',
@@ -98,9 +88,9 @@ const COPY = {
     tip1: 'Capture one leaf clearly.',
     tip2: 'Use good natural lighting.',
     tip3: 'Avoid blurry or distant photos.',
-    scanning: 'Preparing sample result...',
+    scanning: 'Analyzing your leaf…',
     demo:
-      'Preview mode — live AI analysis is not connected.',
+      'AI assessment is preliminary. Seek agricultural advice before treatment.',
     permission: 'Permission required',
     cameraPermission:
       'Please allow camera access.',
@@ -130,9 +120,9 @@ const COPY = {
     tip1: 'එක් පත්‍රයක් පැහැදිලිව ඡායාරූපගත කරන්න.',
     tip2: 'හොඳ ස්වාභාවික ආලෝකය භාවිත කරන්න.',
     tip3: 'අපැහැදිලි ඡායාරූප භාවිත නොකරන්න.',
-    scanning: 'ආදර්ශ ප්‍රතිඵලය සූදානම් කරමින්...',
+    scanning: 'පත්‍රය විශ්ලේෂණය කරමින්…',
     demo:
-      'ආදර්ශ මාදිලිය — AI පද්ධතිය තවම සම්බන්ධ කර නැත.',
+      'මෙය මූලික AI ඇගයීමකි. ප්‍රතිකාරයට පෙර කෘෂිකර්ම උපදෙස් ලබාගන්න.',
     permission: 'අවසරය අවශ්‍යයි',
     cameraPermission:
       'කැමරාව සඳහා අවසර ලබාදෙන්න.',
@@ -162,9 +152,9 @@ const COPY = {
     tip1: 'ஒரு இலையைத் தெளிவாகப் படம் எடுக்கவும்.',
     tip2: 'இயற்கையான வெளிச்சத்தைப் பயன்படுத்தவும்.',
     tip3: 'மங்கலான படங்களைத் தவிர்க்கவும்.',
-    scanning: 'மாதிரி முடிவு தயாராகிறது...',
+    scanning: 'இலையைப் பகுப்பாய்வு செய்கிறது…',
     demo:
-      'மாதிரி முறை — AI இணைக்கப்படவில்லை.',
+      'இது ஆரம்ப AI மதிப்பீடு. சிகிச்சைக்கு முன் விவசாய ஆலோசனையைப் பெறுங்கள்.',
     permission: 'அனுமதி தேவை',
     cameraPermission:
       'கேமரா அணுகலை அனுமதிக்கவும்.',
@@ -174,6 +164,39 @@ const COPY = {
     back: 'பின்செல்',
     theme: 'தீமை மாற்றவும்',
     cancel: 'ரத்து செய்',
+  },
+};
+
+const REQUEST_ERRORS = {
+  en: {
+    config: 'The detection server address is not configured.',
+    format: 'Choose a JPEG or PNG photograph.',
+    size: 'Choose an image smaller than 10 MB.',
+    timeout: 'The server took too long. Try again.',
+    network: 'Cannot reach the detection server. Check Wi-Fi and try again.',
+    server: 'The server could not analyze this photo. Try another photo or try again.',
+    invalid: 'The server returned an incomplete result. Try again.',
+    cancelled: 'Analysis cancelled.',
+  },
+  si: {
+    config: 'පරීක්ෂණ සේවාදායකයේ ලිපිනය සකසා නැත.',
+    format: 'JPEG හෝ PNG ඡායාරූපයක් තෝරන්න.',
+    size: '10 MB ට අඩු ඡායාරූපයක් තෝරන්න.',
+    timeout: 'විශ්ලේෂණයට වැඩි කාලයක් ගත විය. නැවත උත්සාහ කරන්න.',
+    network: 'සේවාදායකයට සම්බන්ධ විය නොහැක. Wi-Fi පරීක්ෂා කරන්න.',
+    server: 'මෙම ඡායාරූපය පරීක්ෂා කළ නොහැක. නැවත උත්සාහ කරන්න.',
+    invalid: 'අසම්පූර්ණ ප්‍රතිඵලයක් ලැබී ඇත. නැවත උත්සාහ කරන්න.',
+    cancelled: 'පරීක්ෂණය අවලංගු කරන ලදී.',
+  },
+  ta: {
+    config: 'கண்டறிதல் சேவையக முகவரி அமைக்கப்படவில்லை.',
+    format: 'JPEG அல்லது PNG படத்தைத் தேர்ந்தெடுக்கவும்.',
+    size: '10 MB க்கும் குறைவான படத்தைத் தேர்ந்தெடுக்கவும்.',
+    timeout: 'சேவையகத்தின் பதில் தாமதமானது. மீண்டும் முயற்சிக்கவும்.',
+    network: 'சேவையகத்துடன் இணைக்க முடியவில்லை. Wi-Fi ஐ சரிபார்க்கவும்.',
+    server: 'இந்தப் படத்தைப் பகுப்பாய்வு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    invalid: 'முழுமையற்ற முடிவு கிடைத்தது. மீண்டும் முயற்சிக்கவும்.',
+    cancelled: 'பகுப்பாய்வு ரத்து செய்யப்பட்டது.',
   },
 };
 
@@ -189,13 +212,11 @@ export default function PaddyCheckScreen() {
 
   const { language } = useTranslation();
 
-  const systemTheme = useColorScheme();
+  const { dark, toggleTheme } = useAppTheme();
 
-  const [themeMode, setThemeMode] =
-    useState<ThemeMode>('system');
-
-  const [imageUri, setImageUri] =
-    useState<string | null>(null);
+  const [photo, setPhoto] = useState<LeafPhoto | null>(null);
+  const imageUri = photo?.uri ?? null;
+  const requestRef = useRef<AbortController | null>(null);
 
   const [picking, setPicking] =
     useState(false);
@@ -212,11 +233,6 @@ export default function PaddyCheckScreen() {
   const scanProgress =
     useRef(new Animated.Value(0)).current;
 
-  const dark =
-    themeMode === 'system'
-      ? systemTheme === 'dark'
-      : themeMode === 'dark';
-
   const C = dark ? DARK : LIGHT;
 
   const s = createStyles(C);
@@ -224,43 +240,15 @@ export default function PaddyCheckScreen() {
   const copy =
     COPY[language] ?? COPY.en;
 
-  // ========================================
-  // RESTORE THEME
-  // ========================================
-
-  useEffect(() => {
-    let active = true;
-
-    AsyncStorage
-      .getItem(THEME_KEY)
-      .then(value => {
-        if (
-          active &&
-          (
-            value === 'dark' ||
-            value === 'light' ||
-            value === 'system'
-          )
-        ) {
-          setThemeMode(value);
-        }
-      })
-      .catch(() => undefined);
-
-    return () => {
-      active = false;
-    };
+  useEffect(() => () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
   }, []);
 
-  const toggleTheme = () => {
-    const next =
-      dark ? 'light' : 'dark';
-
-    setThemeMode(next);
-
-    AsyncStorage
-      .setItem(THEME_KEY, next)
-      .catch(() => undefined);
+  const cancelAnalysis = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setIsAnalyzing(false);
   };
 
   // ========================================
@@ -395,9 +383,7 @@ export default function PaddyCheckScreen() {
         !result.canceled &&
         result.assets[0]
       ) {
-        setImageUri(
-          result.assets[0].uri
-        );
+        setPhoto(result.assets[0]);
       }
     } catch {
       Alert.alert(
@@ -448,9 +434,7 @@ export default function PaddyCheckScreen() {
         !result.canceled &&
         result.assets[0]
       ) {
-        setImageUri(
-          result.assets[0].uri
-        );
+        setPhoto(result.assets[0]);
       }
     } catch {
       Alert.alert(
@@ -462,54 +446,29 @@ export default function PaddyCheckScreen() {
     }
   };
 
-  // ========================================
-  // DEMO ANALYSIS FLOW
-  // ========================================
-
-  const analyzeLeaf = () => {
-    if (
-      !imageUri ||
-      isAnalyzing ||
-      picking
-    ) {
-      return;
-    }
-
+  // Send the original photo to FastAPI while the scan animation runs.
+  const analyzeLeaf = async () => {
+    if (!photo || picking || isAnalyzing || requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
     setIsAnalyzing(true);
-  };
-
-  useEffect(() => {
-    if (
-      !isAnalyzing ||
-      !imageUri
-    ) {
-      return;
+    try {
+      const result = await assessLeaf(photo, controller.signal);
+      if (controller.signal.aborted || requestRef.current !== controller) return;
+      const resultId = storeDetectionResult(result);
+      router.push({ pathname: '/disease-result', params: { resultId } });
+    } catch (error) {
+      if (controller.signal.aborted || requestRef.current !== controller) return;
+      const code = error instanceof DetectionError ? error.code : 'network';
+      const messages = REQUEST_ERRORS[language] ?? REQUEST_ERRORS.en;
+      Alert.alert('Govi Saviya AI', messages[code]);
+    } finally {
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setIsAnalyzing(false);
+      }
     }
-
-    // UI demonstration only.
-    // Replace with the actual FastAPI request.
-
-    const timeout = setTimeout(() => {
-      setIsAnalyzing(false);
-
-      router.push({
-        pathname: '/disease-result',
-
-        params: {
-          imageUri,
-        },
-      });
-    }, reduceMotion ? 100 : 3600);
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [
-    isAnalyzing,
-    imageUri,
-    reduceMotion,
-    router,
-  ]);
+  };
 
   const steps: {
     title: string;
@@ -555,7 +514,7 @@ export default function PaddyCheckScreen() {
           accessibilityLabel={copy.back}
 
           onPress={() => {
-            setIsAnalyzing(false);
+            cancelAnalysis();
 
             if (router.canGoBack()) {
               router.back();
@@ -879,9 +838,7 @@ export default function PaddyCheckScreen() {
 
               accessibilityLabel={copy.cancel}
 
-              onPress={() =>
-                setIsAnalyzing(false)
-              }
+              onPress={cancelAnalysis}
             >
               <Ionicons
                 name="close-circle-outline"
@@ -928,7 +885,7 @@ export default function PaddyCheckScreen() {
           </View>
         )}
 
-        {/* DEMO INFORMATION */}
+        {/* ASSESSMENT INFORMATION */}
 
         <View style={s.demoNotice}>
           <Ionicons

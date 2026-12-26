@@ -1,0 +1,24 @@
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# AI model weights
+*.pt
+*.pth
+*.keras
+*.h5
+*.onnx
+
+# Temporary files
+*.log
+.pytest_cache/
