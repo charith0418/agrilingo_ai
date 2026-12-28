@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {checkDemoLogin,DEMO_LOGIN,demoCases,summary,filterCases,rowsForPage,dateLabel} from '../src/demo.ts';
+assert.equal(checkDemoLogin(DEMO_LOGIN.email,DEMO_LOGIN.password),true);
+assert.equal(checkDemoLogin(DEMO_LOGIN.email,'wrong'),false);
+const rows=demoCases();
+assert.equal(rows.length,8);
+assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+assert.deepEqual(summary(rows),{verified:4,pending:4,inspections:1,approved:3});
+assert.equal(rowsForPage(rows,'fields').length,4);
+assert.equal(rowsForPage(rows,'inspections').length,1);
+assert.equal(rowsForPage(rows,'subsidies').length,4);
+assert.equal(rowsForPage(rows,'distribution').length,3);
+assert.equal(filterCases(rows,'DEMO-FR-008','all','').length,1);
+assert.equal(filterCases(rows,'badulla','verified','Badulla').length,2);
+assert.equal(filterCases(rows,'no match','all','').length,0);
+assert.ok(dateLabel('2026-12-26').includes('2026'));
+console.log('Passed demo login, dashboard totals, service queues and search filters.');

@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "agrilingo_ai",
+    "slug": "agrilingo_ai",
+    "scheme": "agrililingo",
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

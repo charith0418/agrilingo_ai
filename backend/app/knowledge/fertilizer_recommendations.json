@@ -1,0 +1,614 @@
+{
+  "version": "rrdi-general-2026-12-26-v1",
+  "publisher": "Rice Research and Development Institute, Department of Agriculture, Sri Lanka",
+  "retrievedOn": "2026-12-26",
+  "scope": "General published rice fertilizer schedules, not a soil-test recommendation or a field-specific approval.",
+  "profiles": [
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "irrigated",
+      "maturityMonths": 3,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_izdz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 50,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 75,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 65,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 35,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 225,
+        "tsp": 55,
+        "mop": 60,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "irrigated",
+      "maturityMonths": 3.5,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_izdz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 50,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 75,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 65,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 8,
+          "ratesKgPerHectare": {
+            "urea": 35,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 225,
+        "tsp": 55,
+        "mop": 60,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "irrigated",
+      "maturityMonths": 4,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_izdz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 50,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 75,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 65,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 9,
+          "ratesKgPerHectare": {
+            "urea": 35,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 225,
+        "tsp": 55,
+        "mop": 60,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "rainfed",
+      "maturityMonths": 3,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_izdz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 35,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 65,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 50,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 175,
+        "tsp": 35,
+        "mop": 50,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "rainfed",
+      "maturityMonths": 3.5,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_izdz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 35,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 65,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 50,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 8,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 175,
+        "tsp": 35,
+        "mop": 50,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "wet",
+      "irrigation": "irrigated",
+      "maturityMonths": 3,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_wz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 35,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 55,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 45,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 140,
+        "tsp": 35,
+        "mop": 50,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "wet",
+      "irrigation": "irrigated",
+      "maturityMonths": 4,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_wz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 35,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 55,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 45,
+            "tsp": 0,
+            "mop": 25,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 9,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 140,
+        "tsp": 35,
+        "mop": 50,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "wet",
+      "irrigation": "rainfed",
+      "maturityMonths": 3,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_wz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 45,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 30,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 100,
+        "tsp": 55,
+        "mop": 110,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "wet",
+      "irrigation": "rainfed",
+      "maturityMonths": 3.5,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_wz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 45,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 6,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 30,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 8,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 100,
+        "tsp": 55,
+        "mop": 110,
+        "zincSulphate": 5
+      }
+    },
+    {
+      "zone": "wet",
+      "irrigation": "rainfed",
+      "maturityMonths": 4,
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_wz/",
+      "schedule": [
+        {
+          "week": 0,
+          "ratesKgPerHectare": {
+            "urea": 0,
+            "tsp": 55,
+            "mop": 0,
+            "zincSulphate": 5
+          }
+        },
+        {
+          "week": 2,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 35,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 4,
+          "ratesKgPerHectare": {
+            "urea": 30,
+            "tsp": 0,
+            "mop": 45,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 7,
+          "ratesKgPerHectare": {
+            "urea": 25,
+            "tsp": 0,
+            "mop": 30,
+            "zincSulphate": 0
+          }
+        },
+        {
+          "week": 9,
+          "ratesKgPerHectare": {
+            "urea": 20,
+            "tsp": 0,
+            "mop": 0,
+            "zincSulphate": 0
+          }
+        }
+      ],
+      "publishedTotalsKgPerHectare": {
+        "urea": 100,
+        "tsp": 55,
+        "mop": 110,
+        "zincSulphate": 5
+      }
+    }
+  ],
+  "withheld": [
+    {
+      "zone": "dryIntermediate",
+      "irrigation": "rainfed",
+      "maturityMonths": 4,
+      "reason": "sourceMissingAgeGroup",
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_rainfed_izdz/"
+    },
+    {
+      "zone": "wet",
+      "irrigation": "irrigated",
+      "maturityMonths": 3.5,
+      "reason": "sourceInconsistentZincSchedule",
+      "sourceUrl": "https://doa.gov.lk/rrdi_fertilizerrecomendation_irrigated_wz/"
+    }
+  ]
+}

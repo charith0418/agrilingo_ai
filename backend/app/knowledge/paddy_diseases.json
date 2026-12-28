@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "common": {
+    "en": {
+      "disclaimer": "Image-based guidance is not a confirmed diagnosis. Confirm uncertain symptoms with an agricultural officer before treatment. Do not change pesticide or fertilizer use solely on this result.",
+      "expert_guidance": "If symptoms spread or you are unsure, seek guidance from a qualified agricultural officer. You may request volunteer consultation through the app when that service is available.",
+      "unknown": "Specific guidance for this model label is not available yet. Capture clear photos of affected leaves and seek an agricultural officer's confirmation.",
+      "sample_note": "Percentages describe submitted photo predictions only, not affected field area, disease severity, or the proportion of all plants."
+    },
+    "si": {
+      "disclaimer": "ඡායාරූප මත පදනම් වූ මෙම උපදෙස් තහවුරු කළ රෝග විනිශ්චයක් නොවේ. සැක සහිත ලක්ෂණ සඳහා ප්‍රතිකාර කිරීමට පෙර කෘෂිකර්ම නිලධාරියෙකුගෙන් තහවුරු කරගන්න. මෙම ප්‍රතිඵලය පමණක් මත පළිබෝධනාශක හෝ පොහොර භාවිතය වෙනස් නොකරන්න.",
+      "expert_guidance": "රෝග ලක්ෂණ පැතිරෙන්නේ නම් හෝ සැකයක් ඇත්නම් සුදුසුකම් ලත් කෘෂිකර්ම නිලධාරියෙකුගේ උපදෙස් ලබාගන්න. යෙදුම තුළ එම සේවාව ලබාගත හැකි විට ස්වේච්ඡා උපදේශක සහාය ඉල්ලා සිටිය හැක.",
+      "unknown": "මෙම AI වර්ගීකරණය සඳහා විශේෂ උපදෙස් තවම ලබාගත නොහැක. බලපෑමට ලක් වූ කොළවල පැහැදිලි ඡායාරූප ගෙන කෘෂිකර්ම නිලධාරියෙකුගෙන් තහවුරු කරගන්න.",
+      "sample_note": "ප්‍රතිශත පෙන්වන්නේ ඉදිරිපත් කළ ඡායාරූපවල AI ප්‍රතිඵල පමණි. ඒවා කුඹුරේ බලපෑමට ලක් වූ භූමි ප්‍රමාණය, රෝග තීව්‍රතාව හෝ සියලු පැළවල අනුපාතය නොවේ."
+    },
+    "ta": {
+      "disclaimer": "படத்தின் அடிப்படையிலான இந்த வழிகாட்டல் உறுதிப்படுத்தப்பட்ட நோயறிதல் அல்ல. சந்தேகமான அறிகுறிகளுக்கு சிகிச்சைக்கு முன் விவசாய அலுவலரிடம் உறுதிப்படுத்தவும். இந்த முடிவை மட்டும் வைத்து பூச்சிக்கொல்லி அல்லது உரப் பயன்பாட்டை மாற்ற வேண்டாம்.",
+      "expert_guidance": "அறிகுறிகள் பரவினால் அல்லது சந்தேகம் இருந்தால் தகுதியான விவசாய அலுவலரின் ஆலோசனையைப் பெறவும். செயலியில் சேவை கிடைக்கும்போது தன்னார்வ ஆலோசகரின் உதவியைக் கோரலாம்.",
+      "unknown": "இந்த AI வகைப்பாட்டுக்கான குறிப்பிட்ட வழிகாட்டல் இன்னும் இல்லை. பாதிக்கப்பட்ட இலைகளைத் தெளிவாகப் படமெடுத்து விவசாய அலுவலரிடம் உறுதிப்படுத்தவும்.",
+      "sample_note": "சதவீதங்கள் சமர்ப்பித்த படங்களின் கணிப்புகளை மட்டுமே குறிக்கும். அவை பாதிக்கப்பட்ட வயல் பரப்பு, நோயின் தீவிரம் அல்லது அனைத்து செடிகளின் விகிதம் அல்ல."
+    }
+  },
+  "diseases": {
+    "bacterial_leaf_blight": {
+      "aliases": ["Bacterial Blight", "Bacterial Leaf Blight", "BLB"],
+      "category": "bacterial",
+      "references": [{"publisher": "Sri Lanka Department of Agriculture (RRDI)", "url": "https://doa.gov.lk/rrdi_ricediseases_bacterialleafblight/"}],
+      "translations": {
+        "en": {
+          "name": "Bacterial Leaf Blight",
+          "description": "A bacterial disease of rice leaves.",
+          "cause": "Xanthomonas oryzae pv. oryzae.",
+          "symptoms": ["Leaf tips or blades develop wet-looking streaks that extend toward the base.", "Young seedlings may yellow and wilt."],
+          "risk_factors": ["High humidity, heavy rain and strong winds.", "Excess nitrogen fertilizer."],
+          "immediate_actions": ["Check affected and nearby plants and obtain confirmation.", "Avoid routing drainage water from affected areas through unaffected fields."],
+          "management": ["Maintain suitable field drainage with local guidance.", "Review nitrogen and potassium management with an agricultural officer."],
+          "prevention": ["Avoid excessive nitrogen.", "Maintain suitable drainage throughout the crop season."]
+        },
+        "si": {
+          "name": "බැක්ටීරියා කොළ අංගමාරය",
+          "description": "වී කොළවලට බලපාන බැක්ටීරියා රෝගයකි.",
+          "cause": "Xanthomonas oryzae pv. oryzae බැක්ටීරියාව.",
+          "symptoms": ["කොළ අග හෝ තලයේ තෙත් පැහැති ඉරි කොළ පාදය දෙසට පැතිරීම.", "ළපටි පැළ කහ පැහැ වී මැලවීම."],
+          "risk_factors": ["අධික ආර්ද්‍රතාව, වැසි සහ තද සුළං.", "අධික නයිට්‍රජන් පොහොර."],
+          "immediate_actions": ["බලපෑමට ලක් වූ සහ අවට පැළ පරීක්ෂා කර රෝගය තහවුරු කරගන්න.", "ආසාදිත ප්‍රදේශයෙන් පිටවන ජලය නිරෝගී කුඹුරු හරහා යැවීමෙන් වළකින්න."],
+          "management": ["දේශීය උපදෙස් අනුව නිසි ජල බැසයාම පවත්වාගන්න.", "නයිට්‍රජන් සහ පොටෑසියම් කළමනාකරණය නිලධාරියෙකු සමඟ සලකා බලන්න."],
+          "prevention": ["අධික නයිට්‍රජන් භාවිතයෙන් වළකින්න.", "වගා සමය පුරා නිසි ජල බැසයාම පවත්වාගන්න."]
+        },
+        "ta": {
+          "name": "பாக்டீரியா இலைக் கருகல்",
+          "description": "நெல் இலைகளைப் பாதிக்கும் பாக்டீரியா நோய்.",
+          "cause": "Xanthomonas oryzae pv. oryzae பாக்டீரியா.",
+          "symptoms": ["இலையின் நுனி அல்லது பரப்பில் ஈரமான கோடுகள் தோன்றி அடிப்பகுதி நோக்கிப் பரவுதல்.", "இளம் நாற்றுகள் மஞ்சளாகி வாடுதல்."],
+          "risk_factors": ["அதிக ஈரப்பதம், கனமழை மற்றும் பலத்த காற்று.", "அதிக நைட்ரஜன் உரம்."],
+          "immediate_actions": ["பாதிக்கப்பட்ட மற்றும் அருகிலுள்ள செடிகளைச் சோதித்து நோயை உறுதிப்படுத்தவும்.", "பாதிக்கப்பட்ட பகுதியின் வடிகால் நீர் பாதிக்கப்படாத வயல்கள் வழியாகச் செல்லாமல் பார்த்துக்கொள்ளவும்."],
+          "management": ["உள்ளூர் ஆலோசனையின்படி பொருத்தமான வடிகாலைப் பராமரிக்கவும்.", "நைட்ரஜன் மற்றும் பொட்டாசியம் மேலாண்மையை விவசாய அலுவலருடன் பரிசீலிக்கவும்."],
+          "prevention": ["அதிக நைட்ரஜனைத் தவிர்க்கவும்.", "பயிர் பருவம் முழுவதும் பொருத்தமான வடிகாலைப் பராமரிக்கவும்."]
+        }
+      }
+    },
+    "brown_spot": {
+      "aliases": ["Brown Spot", "Brown Leaf Spot", "Brownspot"],
+      "category": "fungal",
+      "references": [
+        {"publisher": "Sri Lanka Department of Agriculture (RRDI)", "url": "https://doa.gov.lk/rrdi_ricediseases_brownspot/"},
+        {"publisher": "IRRI Rice Knowledge Bank", "url": "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/brown-spot"}
+      ],
+      "translations": {
+        "en": {
+          "name": "Brown Spot",
+          "description": "A fungal disease affecting rice foliage and potentially grain.",
+          "cause": "Bipolaris oryzae (also known as Cochliobolus miyabeanus).",
+          "symptoms": ["Small dark lesions or larger round to oval brown spots with lighter centres.", "Grain and young plants can also be affected."],
+          "risk_factors": ["Soil nutrient deficiencies or problematic soils.", "Drought or humid conditions that favour infection."],
+          "immediate_actions": ["Inspect leaves, grain and field conditions.", "Ask an officer to distinguish similar symptoms and check soil nutrition."],
+          "management": ["Assess soil fertility and nutrient needs before applying fertilizer.", "Manage weeds according to local guidance."],
+          "prevention": ["Plant certified disease-free seed.", "Improve soil quality and avoid using infected straw as a soil amendment.", "Consider locally suitable resistant varieties and crop rotation."]
+        },
+        "si": {
+          "name": "දුඹුරු පුල්ලි රෝගය",
+          "description": "වී කොළ සහ ධාන්‍යවලට බලපෑ හැකි දිලීර රෝගයකි.",
+          "cause": "Bipolaris oryzae (Cochliobolus miyabeanus) දිලීරය.",
+          "symptoms": ["කුඩා තද පැහැති ලප හෝ මැද ලා පැහැති වටකුරු හෝ ඕවලාකාර දුඹුරු ලප.", "ධාන්‍ය සහ ළපටි පැළවලට ද බලපෑම් ඇති විය හැක."],
+          "risk_factors": ["පසෙහි පෝෂක ඌනතා හෝ ගැටලු සහිත පස්.", "නියඟය හෝ ආසාදනයට හිතකර ආර්ද්‍ර තත්ත්ව."],
+          "immediate_actions": ["කොළ, ධාන්‍ය සහ කුඹුරේ තත්ත්වය පරීක්ෂා කරන්න.", "සමාන රෝග ලක්ෂණ වෙන්කර හඳුනාගැනීමට සහ පසෙහි පෝෂණය පරීක්ෂා කිරීමට නිලධාරියෙකුගේ උපදෙස් ගන්න."],
+          "management": ["පොහොර යෙදීමට පෙර පාංශු සාරවත් බව සහ පෝෂක අවශ්‍යතා පරීක්ෂා කරන්න.", "දේශීය උපදෙස් අනුව වල් පැළ පාලනය කරන්න."],
+          "prevention": ["රෝග රහිත සහතික කළ බිත්තර වී භාවිතා කරන්න.", "පසෙහි ගුණාත්මක බව වැඩි කර ආසාදිත පිදුරු පසට එකතු කිරීමෙන් වළකින්න.", "දේශීය තත්ත්වයට සුදුසු ප්‍රතිරෝධී ප්‍රභේද සහ බෝග මාරුව සලකා බලන්න."]
+        },
+        "ta": {
+          "name": "பழுப்புப் புள்ளி நோய்",
+          "description": "நெல் இலைகளையும் தானியங்களையும் பாதிக்கக்கூடிய பூஞ்சை நோய்.",
+          "cause": "Bipolaris oryzae (Cochliobolus miyabeanus) பூஞ்சை.",
+          "symptoms": ["சிறிய கருமையான புள்ளிகள் அல்லது வெளிர் மையமுள்ள வட்ட அல்லது நீள்வட்டப் பழுப்புப் புள்ளிகள்.", "தானியங்களும் இளம் செடிகளும் பாதிக்கப்படலாம்."],
+          "risk_factors": ["மண்ணில் ஊட்டச்சத்துக் குறைபாடு அல்லது பிரச்சினையுள்ள மண்.", "வறட்சி அல்லது தொற்றுக்கு ஏற்ற ஈரப்பதமான நிலை."],
+          "immediate_actions": ["இலைகள், தானியங்கள் மற்றும் வயல் நிலையைச் சோதிக்கவும்.", "ஒத்த அறிகுறிகளை வேறுபடுத்தவும் மண் ஊட்டச்சத்தைச் சோதிக்கவும் அலுவலரின் ஆலோசனையைப் பெறவும்."],
+          "management": ["உரமிடுவதற்கு முன் மண் வளத்தையும் ஊட்டச்சத்துத் தேவைகளையும் மதிப்பிடவும்.", "உள்ளூர் வழிகாட்டலின்படி களைகளைக் கட்டுப்படுத்தவும்."],
+          "prevention": ["நோயற்ற சான்றளிக்கப்பட்ட விதை நெல்லைப் பயன்படுத்தவும்.", "மண் தரத்தை மேம்படுத்தி தொற்றுள்ள வைக்கோலை மண்ணில் சேர்ப்பதைத் தவிர்க்கவும்.", "உள்ளூருக்குப் பொருத்தமான நோய் எதிர்ப்பு வகைகளையும் பயிர் சுழற்சியையும் பரிசீலிக்கவும்."]
+        }
+      }
+    },
+    "healthy": {
+      "aliases": ["Healthy", "Healthy Rice", "Healthy Leaf", "Healthy Rice Leaf"],
+      "category": "no_visible_disease_predicted",
+      "references": [{"publisher": "Sri Lanka Department of Agriculture (RRDI): plant symptom diagnosis", "url": "https://doa.gov.lk/rrdi_ricediseases_diagnose_plantsymptoms/"}],
+      "translations": {
+        "en": {"name": "Healthy (model prediction)", "description": "The model predicts no visible disease for this image; this does not prove the entire plant or field is healthy.", "cause": null, "symptoms": [], "risk_factors": [], "immediate_actions": ["Continue inspecting plants and take additional photos if symptoms appear."], "management": ["Follow locally recommended crop and water management."], "prevention": ["Monitor the crop regularly."]},
+        "si": {"name": "නිරෝගී (AI ප්‍රතිඵලය)", "description": "මෙම රූපයේ දෘශ්‍ය රෝගයක් AI මඟින් හඳුනාගෙන නැත. මුළු පැළය හෝ කුඹුර නිරෝගී බව එයින් තහවුරු නොවේ.", "cause": null, "symptoms": [], "risk_factors": [], "immediate_actions": ["පැළ දිගටම පරීක්ෂා කර ලක්ෂණ මතු වුවහොත් තවත් ඡායාරූප ගන්න."], "management": ["දේශීය නිර්දේශ අනුව වගා හා ජල කළමනාකරණය කරන්න."], "prevention": ["වගාව නිරන්තරයෙන් නිරීක්ෂණය කරන්න."]},
+        "ta": {"name": "ஆரோக்கியமானது (AI கணிப்பு)", "description": "இந்தப் படத்தில் தெரியும் நோயை AI கணிக்கவில்லை. முழுச் செடியோ வயலோ ஆரோக்கியமானது என்பதற்கு இது உறுதி அல்ல.", "cause": null, "symptoms": [], "risk_factors": [], "immediate_actions": ["செடிகளைத் தொடர்ந்து கண்காணித்து அறிகுறிகள் தோன்றினால் மேலும் படங்களை எடுக்கவும்."], "management": ["உள்ளூர் பரிந்துரைப்படி பயிர் மற்றும் நீர் மேலாண்மை செய்யவும்."], "prevention": ["பயிரைத் தொடர்ந்து கண்காணிக்கவும்."]}
+      }
+    }
+  }
+}
