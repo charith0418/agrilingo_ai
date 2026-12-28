@@ -274,7 +274,7 @@ export default function FarmerCropFields(p: Props) {
           <View style={s.icon}><Ionicons name="list-outline" size={23} color={C.primary} /></View>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={s.heading}>{tr(['Other crop details', 'අනෙකුත් වගා විස්තර', 'பிற பயிர் விவரங்கள்'])}</Text>
-            <Text style={s.caption}>{tr(['Optional · you can skip these', 'විකල්පයි · මඟ හැරිය හැක', 'விருப்பம் · தவிர்க்கலாம்'])}</Text>
+            <Text style={s.caption}>{tr(['Water supply is required for calculation', 'ගණනයට ජල සැපයුම අවශ්‍යයි', 'கணக்கீட்டுக்கு நீர் வழங்கல் தேவை'])}</Text>
           </View>
           <Ionicons name={optionalOpen ? 'chevron-up' : 'chevron-down'} color={C.textSecondary} size={20} />
         </Pressable>
@@ -315,7 +315,7 @@ export default function FarmerCropFields(p: Props) {
                 {waters.map(item => <View key={item.value}>{option(item.icon, tr(item.title), tr(item.detail), p.irrigation === item.value, () => {
                   p.onIrrigationChange(item.value); setUnknownWater(false); setSheet(null);
                 })}</View>)}
-                {option('help-circle-outline', unknown, tr(['Skip this question', 'මෙය මඟ හරින්න', 'இதைத் தவிர்']), unknownWater && !p.irrigation, () => {
+                {option('help-circle-outline', unknown, tr(['Confirm water supply before calculating', 'ගණනයට පෙර ජල සැපයුම තහවුරු කරන්න', 'கணக்கிடும் முன் நீர் வழங்கலை உறுதிசெய்யவும்']), unknownWater && !p.irrigation, () => {
                   p.onIrrigationChange(''); setUnknownWater(true); setSheet(null);
                 })}
               </>}

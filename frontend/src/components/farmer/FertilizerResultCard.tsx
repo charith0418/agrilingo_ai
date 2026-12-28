@@ -1,3 +1,5 @@
+import { PublishedFertilizerPlanCard } from './PublishedFertilizerPlanCard';
+import { isPublishedPlan } from '@/services/fertilizerPlanApi';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { Image } from 'expo-image';
@@ -82,6 +84,11 @@ export const FertilizerResultCard = memo(
       () => styles(C),
       [C],
     );
+
+    if (result.publishedPlan !== undefined) {
+      if (!isPublishedPlan(result.publishedPlan)) return <View style={s.card}><Text style={s.caption}>{t('fertilizer.invalidResult')}</Text></View>;
+      return <PublishedFertilizerPlanCard plan={result.publishedPlan} onViewDetails={onViewDetails} />;
+    }
 
     const demo =
       appConfig.useMockApi ||
@@ -308,11 +315,7 @@ export const FertilizerResultCard = memo(
     );
   },
 );
-
-// ==========================================
 // DYNAMIC THEME
-// ==========================================
-
 const styles = (C: ThemeColors) =>
   StyleSheet.create({
 

@@ -1,3 +1,5 @@
+import { isPublishedPlan } from '@/services/fertilizerPlanApi';
+import { FERTILIZER_NAMES } from '@/components/farmer/PublishedFertilizerPlanCard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import {
@@ -132,7 +134,7 @@ export default function FertilizerResultScreen() {
 
   const valid =
     !!data &&
-    isValidRecommendation(data);
+    (data.publishedPlan !== undefined ? isPublishedPlan(data.publishedPlan) : isValidRecommendation(data));
 
   // ==========================================
   // NAVIGATION
@@ -161,6 +163,18 @@ export default function FertilizerResultScreen() {
       return;
     }
 
+    if (data.publishedPlan && isPublishedPlan(data.publishedPlan)) {
+      const p = data.publishedPlan;
+      const lines = [
+        tr(['Whole-crop fertilizer schedule (not one application)', 'සම්පූර්ණ වගා කාලයේ පොහොර කාලසටහන (එකවර යෙදීමට නොවේ)', 'முழுப் பயிர் கால உர அட்டவணை (ஒரே தடவைக்கு அல்ல)']),
+        ...p.totals.map(item => tr(FERTILIZER_NAMES[item.type]) + ': ' + formatNumber(item.quantityKg, 3) + ' ' + t('units.kg')),
+        ...p.schedule.map(row => (row.plannedDate ?? tr(['Week', 'සතිය', 'வாரம்']) + ' ' + row.week) + ': ' + row.items.map(item => tr(FERTILIZER_NAMES[item.type]) + ' ' + formatNumber(item.quantityKg, 3) + ' ' + t('units.kg')).join(', ')),
+        ...p.guidance, p.source.url,
+      ];
+      Share.share({ message: lines.join('\n') }).catch(() => undefined);
+      return;
+    }
+
     const lines = [
 
       `${t('common.appName')} – ${t('fertilizer.resultTitle')}`,
@@ -181,7 +195,7 @@ export default function FertilizerResultScreen() {
 
       ...data.items.map(
         item =>
-          `• ${t(`fertilizer.types.${item.type}`)}: ${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`,
+          `• ${item.type === 'zincSulphate' ? tr(FERTILIZER_NAMES.zincSulphate) : t(`fertilizer.types.${item.type}`)}: ${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`,
       ),
 
       t('fertilizer.ruleSet', {
@@ -370,6 +384,7 @@ export default function FertilizerResultScreen() {
               result={data}
             />
 
+            {!data.publishedPlan && <>
             {/* APPLICATION ADVICE */}
 
             <View style={s.card}>
@@ -432,6 +447,7 @@ export default function FertilizerResultScreen() {
 
             </View>
 
+            </>}
             {/* RETURN TO CALCULATOR */}
 
             <Pressable

@@ -15,7 +15,7 @@ export const GROWTH_STAGES: readonly GrowthStage[] = [
   'flowering',
 ];
 
-export type FertilizerType = 'urea' | 'tsp' | 'mop' | 'organic';
+export type FertilizerType = 'urea' | 'tsp' | 'mop' | 'organic' | 'zincSulphate';
 
 export type FertilizerAdviceKey =
   | 'applyEvenly'
@@ -72,4 +72,32 @@ export interface FertilizerRecommendation {
   ruleSetId: string;
   ruleSetName: string;
   isOfficial: boolean;
+  publishedPlan?: PublishedFertilizerPlan;
+}
+
+export type FertilizerZone = 'dryIntermediate' | 'wet';
+export type FertilizerIrrigation = 'irrigated' | 'rainfed';
+export type FertilizerMaturity = 3 | 3.5 | 4;
+export type PublishedFertilizerType = Exclude<FertilizerType, 'organic'>;
+export interface PublishedPlanRequest {
+  area: number;
+  unit: 'acre' | 'hectare';
+  zone: FertilizerZone;
+  irrigation: FertilizerIrrigation;
+  maturityMonths: FertilizerMaturity;
+  plantingDate: string | null;
+  language: 'en' | 'si' | 'ta';
+}
+export interface PublishedFertilizerQuantity {
+  type: PublishedFertilizerType;
+  rateKgPerHectare: number;
+  quantityKg: number;
+}
+export interface PublishedFertilizerPlan extends Omit<PublishedPlanRequest, 'language'> {
+  areaInHectares: number;
+  basis: 'generalPublishedSchedule';
+  totals: PublishedFertilizerQuantity[];
+  schedule: { week: number; daysAfterEstablishment: number; plannedDate: string | null; items: PublishedFertilizerQuantity[] }[];
+  source: { publisher: string; url: string; retrievedOn: string; datasetVersion: string };
+  guidance: string[];
 }

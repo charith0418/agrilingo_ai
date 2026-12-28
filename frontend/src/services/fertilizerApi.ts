@@ -1,3 +1,5 @@
+import { requestPublishedPlan } from './fertilizerPlanApi';
+import type { GrowthStage, PublishedPlanRequest } from '@/types/fertilizer';
 import { API_ENDPOINTS, appConfig } from '@/constants/config';
 import { DEMO_FERTILIZER_RULE_SET } from '@/mocks/fertilizers';
 import type { FertilizerCalculationRequest, FertilizerRecommendation, FertilizerRuleSet } from '@/types';
@@ -97,3 +99,22 @@ export class ApiFertilizerService implements FertilizerService {
 export const fertilizerApi: FertilizerService = appConfig.useMockApi
   ? new MockFertilizerService()
   : new ApiFertilizerService();
+
+// The live calculator is independent of the authentication mock switch.
+// Farmer identity stays on the device; the calculation endpoint is stateless.
+export async function calculatePublishedFertilizer(
+  request: PublishedPlanRequest, farmerId: string, stage: GrowthStage, signal?: AbortSignal,
+): Promise<FertilizerRecommendation> {
+  const plan = await requestPublishedPlan(request, signal);
+  const result: FertilizerRecommendation = {
+    id: createId('fert'), farmerId, createdAt: new Date().toISOString(),
+    area: plan.area, unit: plan.unit === 'acre' ? 'acres' : 'hectares',
+    areaInHectares: plan.areaInHectares, stage,
+    items: plan.totals.map(({ type, quantityKg }) => ({ type, quantityKg })),
+    advice: [], notes: [], ruleSetId: plan.source.datasetVersion,
+    ruleSetName: 'RRDI published whole-crop schedule', isOfficial: true, publishedPlan: plan,
+  };
+  // Existing per-farmer local history retains the full plan, including source and dates.
+  await saveRecommendation(result);
+  return result;
+}

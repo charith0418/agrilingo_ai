@@ -157,6 +157,10 @@ export const FERTILIZER_ART: Record<
     '#513042',
   ),
 
+  zincSulphate: make(
+    'cube-outline', '#62529B', '#D9CEFF', '#EEE8FA', '#403553',
+  ),
+
   organic: make(
     'leaf-outline',
     '#34713C',

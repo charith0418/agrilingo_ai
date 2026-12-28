@@ -64,9 +64,7 @@ const BANNER = require(
   '../assets/dashboard/scan-banner.png'
 );
 
-// ==========================================
 // LANGUAGE CONFIGURATION
-// ==========================================
 
 type Lang = 'en' | 'si' | 'ta';
 
@@ -108,9 +106,7 @@ type Service = {
   locked?: boolean;
 };
 
-// ==========================================
 // CORE SERVICES
-// ==========================================
 
 const CORE: Service[] = [
   {
@@ -174,9 +170,7 @@ const CORE: Service[] = [
   },
 ];
 
-// ==========================================
 // FARMER SERVICES
-// ==========================================
 
 const FARMER: Service[] = [
   {
@@ -244,9 +238,7 @@ const FARMER: Service[] = [
   },
 ];
 
-// ==========================================
 // SUPPORT & GOVERNMENT SERVICES
-// ==========================================
 
 const SUPPORT: Service[] = [
   {
@@ -293,9 +285,7 @@ const SUPPORT: Service[] = [
   },
 ];
 
-// ==========================================
 // DASHBOARD PALETTES
-// ==========================================
 
 const LIGHT = {
   bg: '#FAF9EF',
@@ -329,9 +319,8 @@ type ModalKind =
   | 'notice'
   | null;
 
-// ==========================================
 // ILLUSTRATED FEATURE ICONS
-// ==========================================
+
 
 function Illustration({
   index,
@@ -452,9 +441,8 @@ function GovernmentIllustration({ size }: { size: number }) {
   );
 }
 
-// ==========================================
 // HOME SCREEN
-// ==========================================
+
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -541,9 +529,7 @@ export default function HomeScreen() {
     )
   );
 
-  // ========================================
   // BANNER ANIMATION
-  // ========================================
 
   const scan = useRef(
     new Animated.Value(0)
@@ -676,9 +662,7 @@ export default function HomeScreen() {
       ],
     });
 
-  // ========================================
   // NAVIGATION
-  // ========================================
 
   function showNotice(
     message: string
@@ -768,9 +752,8 @@ export default function HomeScreen() {
     }
   }
 
-  // ========================================
+  
   // SECTION HEADING
-  // ========================================
 
   function heading(
     label: LocalText,
@@ -795,9 +778,7 @@ export default function HomeScreen() {
     );
   }
 
-  // ========================================
   // FEATURE GRID
-  // ========================================
 
   function grid(
     items: Service[],
@@ -924,9 +905,7 @@ export default function HomeScreen() {
     );
   }
 
-  // ========================================
   // QUICK ACTIONS
-  // ========================================
 
   const quick = [
     {
@@ -970,9 +949,9 @@ export default function HomeScreen() {
     },
   ];
 
-  // ========================================
+
   // BOTTOM NAVIGATION
-  // ========================================
+
 
   function handleBottomNavigation(tab: BottomTab) {
     switch (tab) {
@@ -994,9 +973,7 @@ export default function HomeScreen() {
     }
   }
 
-  // ========================================
   // MAIN INTERFACE
-  // ========================================
 
   return (
     <SafeAreaView style={s.container}>

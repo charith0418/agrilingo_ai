@@ -41,9 +41,7 @@ import {
   getVisitAssessment,
 } from '@/services/visitAssessmentDraft';
 
-// ==========================================
 // MAIN SCREEN
-// ==========================================
 
 export default function VolunteerConsultationScreen() {
   const router = useRouter();
@@ -65,9 +63,7 @@ export default function VolunteerConsultationScreen() {
   const [opening, setOpening] =
     useState(true);
 
-  // ========================================
   // OPTIONAL FIELD ASSESSMENT
-  // ========================================
 
   const assessment =
     getVisitAssessment(
@@ -88,9 +84,7 @@ export default function VolunteerConsultationScreen() {
       0
     ) ?? 0;
 
-  // ========================================
   // BACK NAVIGATION
-  // ========================================
 
   function goBack() {
     if (router.canGoBack()) {
@@ -100,9 +94,6 @@ export default function VolunteerConsultationScreen() {
     }
   }
 
-  // ========================================
-  // OPEN FIELD VISIT WHEN NEEDED
-  // ========================================
 
   function openFieldVisit() {
     router.push({
@@ -120,9 +111,7 @@ export default function VolunteerConsultationScreen() {
     });
   }
 
-  // ========================================
   // MAIN INTERFACE
-  // ========================================
 
   return (
     <SafeAreaView
@@ -140,10 +129,6 @@ export default function VolunteerConsultationScreen() {
           dark ? 'light' : 'dark'
         }
       />
-
-      {/* ==================================
-          HEADER
-      ================================== */}
 
       <View
         style={[
@@ -220,10 +205,6 @@ export default function VolunteerConsultationScreen() {
         />
       </View>
 
-      {/* ==================================
-          OPENING ANIMATION
-      ================================== */}
-
       {opening ? (
         <ConsultationEntryLoader
           service="remote"
@@ -257,9 +238,7 @@ export default function VolunteerConsultationScreen() {
   );
 }
 
-// ==========================================
 // STYLES
-// ==========================================
 
 const styles = StyleSheet.create({
   screen: {

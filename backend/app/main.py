@@ -20,6 +20,8 @@ and has not been agriculturally validated.
 
 import logging
 import math
+from app.api.fertilizer import router as fertilizer_router
+from app.api.chatbot import router as chatbot_router
 
 from io import BytesIO
 from app.api.recommendations import router as recommendations_router
@@ -57,7 +59,6 @@ from app.api.automatic_field_assessment import (
 
 # =====================================================
 # CONFIGURATION
-# =====================================================
 
 logging.basicConfig(level=logging.INFO)
 
@@ -71,9 +72,7 @@ MAX_IMAGE_DIMENSION = 1600
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
 
-# =====================================================
 # FASTAPI APPLICATION
-# =====================================================
 
 app = FastAPI(
     title="Govi Saviya AI",
@@ -88,11 +87,11 @@ app = FastAPI(
 app.include_router(recommendations_router)
 app.include_router(field_assessment_router)
 app.include_router(automatic_field_assessment_router)
+app.include_router(fertilizer_router)
+app.include_router(chatbot_router)
 
 
-# =====================================================
 # HEALTH ENDPOINTS
-# =====================================================
 
 @app.get("/")
 def home():

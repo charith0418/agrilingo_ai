@@ -3,20 +3,20 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Alert, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FarmerCropFields, { FARMER_STAGES } from '@/components/farmer/FarmerCropFields';
 import { FertilizerResultCard } from '@/components/farmer/FertilizerResultCard';
 import { FertilizerGlyph, STAGE_ART, useFertilizerCopy, type LocalCopy } from '@/components/farmer/FertilizerVisuals';
-import { appConfig } from '@/constants/config';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSession, useSignedInUser } from '@/context/SessionContext';
 import { useAppTheme, type ThemeColors } from '@/context/ThemeContext';
 import { useFormOptions } from '@/hooks/useOptions';
-import { fertilizerApi } from '@/services/fertilizerApi';
-import { isOfflineError } from '@/services/apiError';
+import { calculatePublishedFertilizer } from '@/services/fertilizerApi';
+import { FertilizerPlanError } from '@/services/fertilizerPlanApi';
+import type { FertilizerZone, FertilizerMaturity } from '@/types/fertilizer';
+import { ZONE_COPY, WATER_COPY } from '@/components/farmer/PublishedFertilizerPlanCard';
 import type { AreaUnit, FertilizerRecommendation, GrowthStage } from '@/types';
-import { isValidRecommendation } from '@/utils/fertilizerCalculator';
 import { convertArea, formatNumber, parseDecimal } from '@/utils/units';
 import { hasErrors, validateArea, type FieldError as ValidationError } from '@/utils/validation';
 
@@ -49,8 +49,14 @@ const COPY = {
   irrigation: ['Irrigation (optional)', 'ජල සැපයුම (විකල්ප)', 'நீர்ப்பாசனம் (விருப்பம்)'],
   season: ['Season (optional)', 'වගා කන්නය (විකල්ප)', 'பருவம் (விருப்பம்)'],
   stage: ['Choose your current growth stage.', 'වර්තමාන වර්ධන අවධිය තෝරන්න.', 'தற்போதைய வளர்ச்சி நிலையைக் தேர்ந்தெடுக்கவும்.'],
-  demo: ['Demo calculator — quantities are examples, not instructions for applying fertilizer.', 'ආදර්ශ ගණකය — ප්‍රමාණ උදාහරණ පමණි. පොහොර යෙදීමට භාවිත නොකරන්න.', 'மாதிரி கணிப்பான் — அளவுகள் எடுத்துக்காட்டுகள் மட்டுமே. உரமிட பயன்படுத்த வேண்டாம்.'],
-  scope: ['Calculation uses area, unit and growth stage only. Optional details are not sent or saved yet.', 'ගණනයට වපසරිය, ඒකකය හා වගා අවධිය පමණක් භාවිත වේ. අමතර විස්තර තවම යවන්නේ හෝ සුරකින්නේ නැත.', 'கணக்கீட்டிற்கு பரப்பளவு, அலகு, வளர்ச்சி நிலை மட்டுமே பயன்படும். விருப்ப விவரங்கள் இன்னும் அனுப்பப்படவோ சேமிக்கப்படவோ இல்லை.'],
+  scope: ['The published schedule uses area, zone, water supply and crop duration. Planting date adds planned dates. Other details are not used to change rates.', 'නිල වගුව සඳහා වපසරිය, කලාපය, ජල සැපයුම හා වගා කාලය භාවිත වේ. වගා දිනය අනුව සැලසුම් දින පෙන්වයි. අනෙක් විස්තර අනුව ප්‍රමාණ වෙනස් නොවේ.', 'பொது அட்டவணைக்கு பரப்பளவு, வலயம், நீர் வழங்கல் மற்றும் பயிர் காலம் பயன்படுத்தப்படும். நடவு தேதி திட்டத் திகதிகளை வழங்கும். மற்ற விவரங்கள் அளவை மாற்றாது.'],
+  zone: ['Growing zone (required)', 'වගා කලාපය (අවශ්‍යයි)', 'வளரும் வலயம் (தேவை)'],
+  zoneHelp: ['Confirm the zone with an agricultural officer if unsure. District alone cannot safely determine the recommendation.', 'සැක නම් කලාපය නිලධාරියෙකුගෙන් තහවුරු කරන්න. දිස්ත්‍රික්කය පමණක් අනුව නිර්දේශය තීරණය කළ නොහැක.', 'சந்தேகம் இருந்தால் வலயத்தை விவசாய அதிகாரியிடம் உறுதிசெய்யுங்கள். மாவட்டம் மட்டும் போதாது.'],
+  duration: ['Crop duration (required)', 'වගා කාලය (අවශ්‍යයි)', 'பயிர் காலம் (தேவை)'],
+  durationHelp: ['Choose the known maturity group, not the current crop age. Ask an officer if unsure.', 'දැනට ගත වූ කාලය නොව වී වර්ගයේ සම්පූර්ණ වගා කාලය තෝරන්න. සැක නම් නිලධාරියෙකුගෙන් විමසන්න.', 'தற்போதைய வயதை அல்ல, நெல் வகையின் முழு வளர்ச்சிக் காலத்தைத் தேர்ந்தெடுக்கவும். சந்தேகம் இருந்தால் அதிகாரியிடம் கேளுங்கள்.'],
+  waterRequired: ['Choose the field water supply before continuing.', 'ඉදිරියට යාමට පෙර ජල සැපයුම තෝරන්න.', 'தொடர முன் வயலின் நீர் வழங்கலைத் தேர்ந்தெடுக்கவும்.'],
+  unavailable: ['No verified schedule is available for this combination. Confirm with an agricultural officer; no quantities have been estimated.', 'මෙම තේරීම් සඳහා තහවුරු කළ වගුවක් නැත. නිලධාරියෙකුගෙන් විමසන්න. ප්‍රමාණ අනුමාන කර නැත.', 'இந்தத் தேர்வுக்கு சரிபார்க்கப்பட்ட அட்டவணை இல்லை. விவசாய அதிகாரியிடம் கேளுங்கள்; அளவுகள் மதிப்பிடப்படவில்லை.'],
+  localOnly: ['Soil results and previous fertilizer details are not used or saved in this version. Discuss them with your officer before applying.', 'මෙම අනුවාදයේ පස් පරීක්ෂණ සහ කලින් යෙදූ පොහොර විස්තර ගණනයට හෝ ගබඩා කිරීමට භාවිත නොවේ. යෙදීමට පෙර නිලධාරියා සමඟ සාකච්ඡා කරන්න.', 'இந்த பதிப்பில் மண் பரிசோதனை மற்றும் முன்பு இட்ட உர விவரங்கள் பயன்படுத்தப்படவோ சேமிக்கப்படவோ இல்லை. உரமிட முன் அதிகாரியுடன் கலந்தாலோசிக்கவும்.'],
   soilQuestion: ['Do you have a soil test?', 'පාංශු පරීක්ෂණ වාර්තාවක් තිබේද?', 'மண் பரிசோதனை அறிக்கை உள்ளதா?'],
   yes: ['Yes', 'ඔව්', 'ஆம்'],
   no: ['No', 'නැත', 'இல்லை'],
@@ -64,7 +70,7 @@ const COPY = {
 } as const;
 
 export default function FertilizerCalculatorScreen() {
-  const { t, tError, tApiError } = useTranslation();
+  const { t, tError, language } = useTranslation();
   const { colors: C, dark } = useAppTheme();
   const tr = useFertilizerCopy();
   const s = useMemo(() => styles(C), [C]);
@@ -76,13 +82,12 @@ export default function FertilizerCalculatorScreen() {
   const [unit, setUnit] = useState<AreaUnit>(profile?.areaUnit ?? 'acres');
   const [stage, setStage] = useState<GrowthStage | ''>('');
   const [district, setDistrict] = useState('');
+  const [zone, setZone] = useState<FertilizerZone | ''>('');
+  const [maturity, setMaturity] = useState<'3' | '3.5' | '4' | ''>('');
   const [variety, setVariety] = useState('');
   const [planting, setPlanting] = useState('');
   const [irrigation, setIrrigation] = useState('');
   const [season, setSeason] = useState('');
-  const [soilTest, setSoilTest] = useState<'yes' | 'no' | ''>('');
-  const [soilNotes, setSoilNotes] = useState('');
-  const [previous, setPrevious] = useState('');
   const [picker, setPicker] = useState<Picker | null>(null);
   const [query, setQuery] = useState('');
   const [errors, setErrors] = useState<CalculatorErrors>({});
@@ -90,13 +95,14 @@ export default function FertilizerCalculatorScreen() {
   const [result, setResult] = useState<FertilizerRecommendation>();
   const [calculating, setCalculating] = useState(false);
   const running = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const entrance = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => { mounted.current = false; requestRef.current?.abort(); };
   }, []);
   useEffect(() => {
     let active = true;
@@ -140,9 +146,12 @@ export default function FertilizerCalculatorScreen() {
       const checked = validateArea(area, unit);
       setErrors(e => ({ ...e, area: checked.error }));
       if (checked.value === undefined || checked.error) return;
+      if (!zone) { Alert.alert(tr(COPY.zone), tr(COPY.zoneHelp)); return; }
       move(2);
     } else if (step === 2) {
       if (!stage) { setErrors(e => ({ ...e, stage: { key: 'validation.selectStage' } })); return; }
+      if (!maturity) { Alert.alert(tr(COPY.duration), tr(COPY.durationHelp)); return; }
+      if (irrigation !== 'irrigated' && irrigation !== 'rainfed') { Alert.alert(tr(COPY.failed), tr(COPY.waterRequired)); return; }
       move(3);
     } else if (step === 3) { move(4); }
   }
@@ -159,18 +168,34 @@ export default function FertilizerCalculatorScreen() {
     setErrors(next);
     if (checked.error || checked.value === undefined) { move(1); return; }
     if (hasErrors(next) || !stage) { move(2); return; }
+    if (!zone) { move(1); return; }
+    if (!maturity || (irrigation !== 'irrigated' && irrigation !== 'rainfed')) { move(2); return; }
     running.current = true; setCalculating(true); clearResult();
+    const controller = new AbortController();
+    requestRef.current = controller;
     try {
-      // Preserve the existing API contract. Other wizard fields are local previews only.
-      const recommendation = await fertilizerApi.calculateFertilizer({ farmerId: user.id, area: checked.value, unit, stage });
+      const recommendation = await calculatePublishedFertilizer({
+        area: checked.value, unit: unit === 'acres' ? 'acre' : 'hectare',
+        zone, irrigation, maturityMonths: Number(maturity) as FertilizerMaturity,
+        plantingDate: planting || null, language,
+      }, user.id, stage, controller.signal);
       if (!mounted.current) return;
-      if (isValidRecommendation(recommendation)) {
-        setResult(recommendation);
-        scroll.current?.scrollTo({ y: 0, animated: false });
-      } else setSubmitError({ message: t('fertilizer.invalidResult'), offline: false });
+      setResult(recommendation);
+      scroll.current?.scrollTo({ y: 0, animated: false });
     } catch (error) {
-      if (mounted.current) setSubmitError({ message: tApiError(error), offline: isOfflineError(error) });
+      if (mounted.current) {
+        const code = error instanceof FertilizerPlanError ? error.code : 'server';
+        if (code !== 'cancelled') setSubmitError({
+          offline: code === 'network' || code === 'timeout',
+          message: code === 'unsupported' ? tr(COPY.unavailable)
+            : code === 'config' ? tr(['Backend address is not configured.', 'Backend ලිපිනය සකසා නැත.', 'பின்தள முகவரி அமைக்கப்படவில்லை.'])
+            : code === 'validation' ? tr(['Check your field details and area.', 'ඉඩමේ විස්තර සහ වපසරිය පරීක්ෂා කරන්න.', 'வயல் விவரங்களையும் பரப்பளவையும் சரிபார்க்கவும்.'])
+            : code === 'network' || code === 'timeout' ? tr(['Check Wi-Fi and the running backend, then retry.', 'Wi-Fi සහ ක්‍රියාත්මක backend එක පරීක්ෂා කර නැවත උත්සාහ කරන්න.', 'Wi-Fi மற்றும் இயங்கும் பின்தளத்தைச் சரிபார்த்து மீண்டும் முயலவும்.'])
+            : tr(COPY.failed),
+        });
+      }
     } finally {
+      requestRef.current = null;
       running.current = false;
       if (mounted.current) setCalculating(false);
     }
@@ -229,7 +254,7 @@ export default function FertilizerCalculatorScreen() {
                 <Image source={require('../assets/fertilizer/fertilizer-calculator-banner.png')} style={s.bannerImage} contentFit="cover" contentPosition="bottom" accessible={false} />
                 <View style={s.bannerShade}><Text style={s.bannerTitle}>{t('fertilizer.bannerTitle')}</Text><Text style={s.bannerText}>{t('fertilizer.bannerText')}</Text></View>
               </View>
-              {appConfig.useMockApi && helper(tr(COPY.demo))}
+
               <View style={s.card}>
                 <View style={s.row}>{icon('map-outline')}<Text style={s.heading}>{tr(COPY.field)}</Text></View>
                 <Text style={s.label}>{t('fertilizer.cultivationArea')}</Text>
@@ -243,18 +268,31 @@ export default function FertilizerCalculatorScreen() {
                   <Ionicons name="location-outline" color={C.primary} size={20} /><Text style={s.link}>{t('fertilizer.useMyFarm', { area: formatNumber(profile.cultivationArea), unit: t(`units.${profile.areaUnit}`) })}</Text>
                 </Pressable>}
                 {selection(tr(COPY.district), selectedDistrict, () => openPicker('district'))}
+                {chips<FertilizerZone>(tr(COPY.zone), [
+                  { value: 'dryIntermediate', label: tr(ZONE_COPY.dryIntermediate) },
+                  { value: 'wet', label: tr(ZONE_COPY.wet) },
+                ], zone, v => { setZone(v); clearResult(); })}
+                <Text style={s.caption}>{tr(COPY.zoneHelp)}</Text>
               </View>
               {helper(tr(COPY.scope))}
             </>}
             {step === 2 && <>
+              <View style={s.card}>
+                {chips<'3' | '3.5' | '4'>(tr(COPY.duration), [
+                  { value: '3', label: '3 ' + tr(['months', 'මාස', 'மாதங்கள்']) },
+                  { value: '3.5', label: '3½ ' + tr(['months', 'මාස', 'மாதங்கள்']) },
+                  { value: '4', label: '4 ' + tr(['months', 'මාස', 'மாதங்கள்']) },
+                ], maturity, v => { setMaturity(v); clearResult(); })}
+                <Text style={s.caption}>{tr(COPY.durationHelp)}</Text>
+              </View>
               <FarmerCropFields
                 varietyLabel={selectedVariety}
                 onSelectVariety={() => openPicker('variety')}
                 onUnknownVariety={() => setVariety('')}
                 planting={planting}
-                onPlantingChange={setPlanting}
+                onPlantingChange={v => { setPlanting(v); clearResult(); }}
                 irrigation={irrigation}
-                onIrrigationChange={setIrrigation}
+                onIrrigationChange={v => { setIrrigation(v); clearResult(); }}
                 season={season}
                 onSeasonChange={setSeason}
                 stage={stage}
@@ -270,31 +308,26 @@ export default function FertilizerCalculatorScreen() {
             {step === 3 && <>
               <View style={s.card}>
                 <View style={s.row}>{icon('flask-outline')}<Text style={s.heading}>{tr(COPY.soil)}</Text></View>
-                {chips(tr(COPY.soilQuestion), [{ value: 'yes' as const, label: tr(COPY.yes) }, { value: 'no' as const, label: tr(COPY.no) }], soilTest, v => { setSoilTest(v); if (v === 'no') setSoilNotes(''); })}
-                {soilTest === 'yes' && <><Text style={s.label}>{tr(COPY.soilNotes)}</Text><TextInput value={soilNotes} onChangeText={setSoilNotes} style={[s.input, s.multiline]} multiline maxLength={500} accessibilityLabel={tr(COPY.soilNotes)} /></>}
-                <Text style={s.label}>{tr(COPY.previous)}</Text>
-                <TextInput value={previous} onChangeText={setPrevious} style={[s.input, s.multiline]} multiline maxLength={500} accessibilityLabel={tr(COPY.previous)} />
+                {helper(tr(COPY.localOnly))}
+                {helper(tr(COPY.confirm))}
               </View>
-              {helper(tr(COPY.scope))}
             </>}
             {step === 4 && <>
               {result ? <>
                 <FertilizerResultCard result={result} onViewDetails={() => router.push({ pathname: '/fertilizer-result', params: { id: result.id } })} />
-                <View style={s.card}>
-                  <Text style={s.heading}>{t('fertilizer.applicationAdvice')}</Text>
-                  {result.advice.map(key => <View key={key} style={s.row}><Ionicons name="checkmark-circle-outline" size={21} color={C.success} /><Text style={s.helper}>{t(`fertilizer.advice.${key}`)}</Text></View>)}
-                  <Text style={s.heading}>{t('fertilizer.notesTitle')}</Text>
-                  {result.notes.map(key => <View key={key} style={s.row}><Ionicons name="information-circle-outline" size={21} color={C.warning} /><Text style={s.helper}>{t(`fertilizer.notes.${key}`)}</Text></View>)}
-                </View>
                 {helper(tr(COPY.confirm))}
               </> : <>
                 <View style={s.card}>
                   <View style={s.row}>{icon('clipboard-outline')}<Text style={s.heading}>{tr(COPY.review)}</Text></View>
                   <Text style={s.caption}>{t('fertilizer.cultivationArea')}</Text>
                   <Text style={s.reviewValue}>{formatNumber(parsedArea)} {t(`units.${unit}`)}</Text>
+                  {zone && <Text style={s.label}>{tr(ZONE_COPY[zone])}</Text>}
+                  {(irrigation === 'irrigated' || irrigation === 'rainfed') && <Text style={s.label}>{tr(WATER_COPY[irrigation])}</Text>}
+                  <Text style={s.label}>{maturity} {tr(['months', 'මාස', 'மாதங்கள்'])}</Text>
+                  {!!planting && <Text style={s.caption}>{tr(COPY.planting)}: {planting}</Text>}
                   <Text style={s.caption}>{t('fertilizer.growthStage')}</Text>
                   {stage && <View style={s.row}><FertilizerGlyph appearance={STAGE_ART[stage]} /><Text style={s.label}>{tr(FARMER_STAGES.find(item => item.value === stage)!.title)}</Text></View>}
-                  {appConfig.useMockApi && helper(tr(COPY.demo))}
+
                 </View>
                 {helper(tr(COPY.scope))}
                 {calculating && <View accessibilityLiveRegion="polite" style={[s.card, { alignItems: 'center' }]}><ActivityIndicator size="large" color={C.primary} /><Text style={s.label}>{tr(COPY.checking)}</Text></View>}

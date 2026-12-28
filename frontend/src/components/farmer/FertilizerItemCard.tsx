@@ -29,6 +29,7 @@ import {
 import {
   FERTILIZER_ART,
   FertilizerGlyph,
+  useFertilizerCopy,
 } from './FertilizerVisuals';
 
 // ==========================================
@@ -54,12 +55,13 @@ export const FertilizerItemCard = memo(
       [C],
     );
 
-    const name = t(
-      `fertilizer.types.${item.type}`,
-    );
+    const tr = useFertilizerCopy();
+    const name = item.type === 'zincSulphate'
+      ? tr(['Zinc sulphate', 'සින්ක් සල්ෆේට්', 'துத்தநாக சல்பேட்'])
+      : t(`fertilizer.types.${item.type}`);
 
     const quantity =
-      `${formatNumber(item.quantityKg, 1)} ${t('units.kg')}`;
+      `${formatNumber(item.quantityKg, 3)} ${t('units.kg')}`;
 
     return (
 
@@ -88,7 +90,7 @@ export const FertilizerItemCard = memo(
             {name}
           </Text>
 
-          {item.type !== 'organic' && (
+          {item.type !== 'organic' && item.type !== 'zincSulphate' && (
 
             <Text style={s.caption}>
 
