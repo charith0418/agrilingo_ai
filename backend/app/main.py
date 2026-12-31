@@ -55,7 +55,15 @@ from app.api.field_assessment import router as field_assessment_router
 from app.api.automatic_field_assessment import (
     router as automatic_field_assessment_router
 )
+from contextlib import asynccontextmanager
 
+from app.database.connection import (
+    database,
+    connect_to_mongo,
+    close_mongo_connection,
+    create_database_indexes,
+)
+from app.api.auth import router as auth_router
 
 # =====================================================
 # CONFIGURATION
@@ -70,8 +78,25 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_DIMENSION = 1600
 
 Image.MAX_IMAGE_PIXELS = 20_000_000
+@asynccontextmanager
+async def lifespan(app: FastAPI):
 
+    # Connect to MongoDB
+    await connect_to_mongo()
 
+    # Create required database indexes
+    await create_database_indexes()
+
+    app.state.database = database
+
+    logger.info("Govi Saviya AI backend started successfully")
+
+    try:
+        yield
+
+    finally:
+        await close_mongo_connection()
+        logger.info("Govi Saviya AI backend stopped")
 # FASTAPI APPLICATION
 
 app = FastAPI(
@@ -82,6 +107,7 @@ app = FastAPI(
         "visual-color severity assessment."
     ),
     version=APP_VERSION,
+    lifespan=lifespan,
 )
 
 app.include_router(recommendations_router)
@@ -89,6 +115,7 @@ app.include_router(field_assessment_router)
 app.include_router(automatic_field_assessment_router)
 app.include_router(fertilizer_router)
 app.include_router(chatbot_router)
+app.include_router(auth_router)
 
 
 # HEALTH ENDPOINTS
@@ -113,14 +140,21 @@ def home():
         "api_key_required": False,
     }
 
-
 @app.get("/health")
-def health():
+async def health():
+
+    mongodb_status = "connected"
+
+    try:
+        await app.state.database.command("ping")
+    except Exception:
+        mongodb_status = "disconnected"
 
     return {
-        "ok": True,
+        "ok": mongodb_status == "connected",
         "service": "Govi Saviya AI",
         "version": APP_VERSION,
+        "mongodb": mongodb_status,
         "disease_model": "EfficientNet-B0",
         "leaf_model": "SAM 2.1 Tiny",
         "severity_method": (
@@ -132,8 +166,6 @@ def health():
         "disagreement_check": True,
         "api_key_required": False,
     }
-
-
 # =====================================================
 # UPLOAD VALIDATION
 # =====================================================
